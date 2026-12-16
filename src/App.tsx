@@ -17,14 +17,33 @@ const TABS: [Tab, string][] = [
 
 const DEFAULT_CAP = 3000;
 
+interface InstallPrompt extends Event {
+  prompt(): Promise<unknown>;
+}
+
 const initialTab = (): Tab => TABS.find(([t]) => `#${t}` === location.hash)?.[0] ?? 'add';
 
 export default function App() {
   const [store, setStore] = useStore();
   const [tab, setTab] = useState(initialTab);
   const [month, setMonth] = useState('all');
+  const [installPrompt, setInstallPrompt] = useState<InstallPrompt>();
   const colors = colorsFor(store.cats);
   const cap = store.cap ?? DEFAULT_CAP;
+
+  useEffect(() => {
+    function offerInstall(event: Event) {
+      event.preventDefault();
+      setInstallPrompt(event as InstallPrompt);
+    }
+    const clearPrompt = () => setInstallPrompt(undefined);
+    window.addEventListener('beforeinstallprompt', offerInstall);
+    window.addEventListener('appinstalled', clearPrompt);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', offerInstall);
+      window.removeEventListener('appinstalled', clearPrompt);
+    };
+  }, []);
 
   useEffect(() => {
     document.body.className = tab === 'add' ? 'pg-add' : 'pg-view';
@@ -74,6 +93,19 @@ export default function App() {
               return true;
             }}
           />
+        )}
+        {tab === 'settings' && installPrompt && (
+          <div className="tile">
+            <button
+              className="chip"
+              onClick={() => {
+                setInstallPrompt(undefined);
+                void installPrompt.prompt();
+              }}
+            >
+              Install Spends
+            </button>
+          </div>
         )}
       </div>
 
