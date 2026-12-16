@@ -175,6 +175,14 @@ svg {
   padding: 16px 18px;
   border-radius: 28px;
 }
+.backup {
+  margin-top: 16px;
+}
+.backup > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .cap {
   color: var(--muted);
   font-size: 12.5px;

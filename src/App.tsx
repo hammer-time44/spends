@@ -5,6 +5,7 @@ import { SettingsView } from './components/SettingsView';
 import { SpendsView } from './components/SpendsView';
 import { useStore } from './hooks/useStore';
 import { colorsFor } from './lib/categories';
+import { saveStore } from './lib/storage';
 import type { Tab } from './types';
 
 const TABS: [Tab, string][] = [
@@ -63,7 +64,16 @@ export default function App() {
           </div>
         )}
         {tab === 'settings' && (
-          <SettingsView cap={cap} onSave={(next) => setStore((s) => ({ ...s, cap: next }))} />
+          <SettingsView
+            store={{ ...store, cap }}
+            onSave={(next) => setStore((s) => ({ ...s, cap: next }))}
+            onImport={(backup) => {
+              if (!saveStore(backup)) return false;
+              setStore(backup);
+              setMonth('all');
+              return true;
+            }}
+          />
         )}
       </div>
 

@@ -1,12 +1,94 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { downloadBackup, parseBackup } from '../lib/backup';
 import { rupees } from '../lib/format';
+import type { Store } from '../types';
 
 interface Props {
-  cap: number;
+  store: Store & { cap: number };
   onSave: (cap: number) => void;
+  onImport: (backup: Store) => boolean;
 }
 
-export function SettingsView({ cap, onSave }: Props) {
+export function SettingsView({ store, onSave, onImport }: Props) {
+  const input = useRef<HTMLInputElement>(null);
+  const [pending, setPending] = useState<Store>();
+  const [message, setMessage] = useState('');
+  const [reading, setReading] = useState(false);
+
+  async function readBackup(file: File) {
+    setMessage('');
+    setReading(true);
+    try {
+      setPending(parseBackup(await file.text()));
+    } catch {
+      setMessage('Could not read this backup. Choose a valid Spends JSON file.');
+    } finally {
+      setReading(false);
+    }
+  }
+
+  function restore(backup: Store) {
+    setPending(undefined);
+    setMessage(
+      onImport(backup)
+        ? 'Backup restored.'
+        : 'Could not save the backup. Check available browser storage and try again.',
+    );
+  }
+
+  return (
+    <>
+      <MonthlyCap key={store.cap} cap={store.cap} onSave={onSave} />
+      <section className="tile backup">
+        <strong>Data backup</strong>
+        {pending ? (
+          <>
+            <span role="alert">
+              Replace all current spends and settings with this backup? It contains{' '}
+              {pending.items.length} {pending.items.length === 1 ? 'spend' : 'spends'}.
+            </span>
+            <div>
+              <button className="chip" onClick={() => setPending(undefined)}>
+                Cancel
+              </button>
+              <button className="chip on" onClick={() => restore(pending)}>
+                Replace data
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <span className="sub">
+              Back up or restore your spends, monthly cap, categories and quick items.
+            </span>
+            <div>
+              <button className="chip" onClick={() => downloadBackup(store)}>
+                Export JSON
+              </button>
+              <button className="chip" disabled={reading} onClick={() => input.current?.click()}>
+                {reading ? 'Reading…' : 'Import JSON'}
+              </button>
+            </div>
+            <input
+              hidden
+              ref={input}
+              type="file"
+              accept=".json,application/json"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = '';
+                if (file) void readBackup(file);
+              }}
+            />
+          </>
+        )}
+        {message && <span role="status">{message}</span>}
+      </section>
+    </>
+  );
+}
+
+function MonthlyCap({ cap, onSave }: { cap: number; onSave: Props['onSave'] }) {
   const [value, setValue] = useState(String(cap));
   const next = Number(value);
 
