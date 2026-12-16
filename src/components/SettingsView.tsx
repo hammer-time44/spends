@@ -40,7 +40,6 @@ export function SettingsView({ store, onSave, onImport }: Props) {
     <>
       <MonthlyCap key={store.cap} cap={store.cap} onSave={onSave} />
       <section className="tile backup">
-        <strong>Data backup</strong>
         {pending ? (
           <>
             <span role="alert">
@@ -58,9 +57,6 @@ export function SettingsView({ store, onSave, onImport }: Props) {
           </>
         ) : (
           <>
-            <span className="sub">
-              Back up or restore your spends, monthly cap, categories and quick items.
-            </span>
             <div>
               <button className="chip" onClick={() => downloadBackup(store)}>
                 Export JSON

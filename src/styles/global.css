@@ -176,6 +176,7 @@ svg {
   border-radius: 28px;
 }
 .backup {
+  min-height: auto;
   margin-top: 16px;
 }
 .backup > div {
