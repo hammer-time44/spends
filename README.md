@@ -10,6 +10,10 @@ A fast, private, mobile-first expense tracker. Log a spend in a few taps and see
 - Month-by-month comparison against an adjustable monthly cap (₹3,000 by default)
 - Data stays in your browser (`localStorage`)
 
+## Install as an app
+
+Open the deployed site on your phone. In Chrome, tap ⋮ and then **Install app**. On iPhone, use Safari’s **Share** and then **Add to Home Screen**. It works offline after the first load.
+
 ## Stack
 
 React, TypeScript, Vite

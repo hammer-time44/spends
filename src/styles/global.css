@@ -709,3 +709,15 @@ body.pg-add .sheet {
     transition: none !important;
   }
 }
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  user-select: none;
+}
+
+button:focus:not(:focus-visible) {
+  outline: none;
+}
