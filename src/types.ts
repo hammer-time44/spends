@@ -1,4 +1,4 @@
-export type Tab = 'add' | 'spends' | 'months' | 'settings';
+export type Tab = 'home' | 'add' | 'spends' | 'months' | 'settings';
 
 export interface Spend {
   id: number;
@@ -22,8 +22,10 @@ export interface Quick {
 export interface Store {
   items: Spend[];
   cap?: number;
+  calendar?: boolean;
   cats?: Category[];
   quick?: Quick[];
+  removedQuick?: string[];
 }
 
 export type Colors = Record<string, string>;

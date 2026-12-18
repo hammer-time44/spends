@@ -6,10 +6,11 @@ import type { Store } from '../types';
 interface Props {
   store: Store & { cap: number };
   onSave: (cap: number) => void;
+  onCalendar: (on: boolean) => void;
   onImport: (backup: Store) => boolean;
 }
 
-export function SettingsView({ store, onSave, onImport }: Props) {
+export function SettingsView({ store, onSave, onCalendar, onImport }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState<Store>();
   const [message, setMessage] = useState('');
@@ -39,6 +40,18 @@ export function SettingsView({ store, onSave, onImport }: Props) {
   return (
     <>
       <MonthlyCap key={store.cap} cap={store.cap} onSave={onSave} />
+      <div className="tile toggle">
+        <span>Calendar on Home</span>
+        <button
+          role="switch"
+          aria-checked={!!store.calendar}
+          aria-label="Calendar on Home"
+          className={store.calendar ? 'sw on' : 'sw'}
+          onClick={() => onCalendar(!store.calendar)}
+        >
+          <i />
+        </button>
+      </div>
       <section className="tile backup">
         {pending ? (
           <>

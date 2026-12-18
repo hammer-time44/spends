@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { AddSheet } from './components/AddSheet';
+import { Home } from './components/Home';
 import { MonthsView } from './components/MonthsView';
+import { Nav } from './components/Nav';
 import { SettingsView } from './components/SettingsView';
 import { SpendsView } from './components/SpendsView';
 import { useStore } from './hooks/useStore';
@@ -8,12 +10,7 @@ import { colorsFor } from './lib/categories';
 import { saveStore } from './lib/storage';
 import type { Tab } from './types';
 
-const TABS: [Tab, string][] = [
-  ['add', '+ Add'],
-  ['spends', 'Spends'],
-  ['months', 'Months'],
-  ['settings', 'Settings'],
-];
+const TABS: Tab[] = ['home', 'add', 'spends', 'months', 'settings'];
 
 const DEFAULT_CAP = 3000;
 
@@ -21,7 +18,7 @@ interface InstallPrompt extends Event {
   prompt(): Promise<unknown>;
 }
 
-const initialTab = (): Tab => TABS.find(([t]) => `#${t}` === location.hash)?.[0] ?? 'add';
+const initialTab = (): Tab => TABS.find((t) => `#${t}` === location.hash) ?? 'home';
 
 export default function App() {
   const [store, setStore] = useStore();
@@ -66,6 +63,9 @@ export default function App() {
         id="app"
         style={{ paddingTop: 'max(20px, env(safe-area-inset-top, 0px))' }}
       >
+        {tab === 'home' && (
+          <Home items={store.items} colors={colors} cap={cap} calendar={!!store.calendar} onSeeAll={() => setTab('spends')} />
+        )}
         {tab === 'spends' && (
           <div id="v-spends">
             <SpendsView
@@ -86,6 +86,7 @@ export default function App() {
           <SettingsView
             store={{ ...store, cap }}
             onSave={(next) => setStore((s) => ({ ...s, cap: next }))}
+            onCalendar={(on) => setStore((s) => ({ ...s, calendar: on }))}
             onImport={(backup) => {
               if (!saveStore(backup)) return false;
               setStore(backup);
@@ -109,13 +110,7 @@ export default function App() {
         )}
       </div>
 
-      <nav className="nav glass" id="tabs">
-        {TABS.map(([t, label]) => (
-          <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
-            {label}
-          </button>
-        ))}
-      </nav>
+      <Nav tab={tab} onChange={setTab} />
 
       {tab === 'add' && <AddSheet store={store} colors={colors} setStore={setStore} />}
     </>

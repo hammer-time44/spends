@@ -13,7 +13,15 @@ interface Props {
   setStore: Dispatch<SetStateAction<Store>>;
 }
 
-function frequent({ items, quick = [] }: Store): Quick[] {
+const DEFAULT_QUICK: Quick[] = [
+  { n: 'Snacks', c: 'food', a: 20 },
+  { n: 'Bus fare', c: 'travel', a: 20 },
+  { n: 'Tea', c: 'drinks', a: 10 },
+  { n: 'Lunch', c: 'food', a: 100 },
+  { n: 'Coffee', c: 'drinks', a: 30 },
+];
+
+function frequent({ items, quick = DEFAULT_QUICK, removedQuick = [] }: Store): Quick[] {
   const seen: Record<string, Quick & { count: number }> = {};
 
   items.forEach((x) => {
@@ -30,7 +38,11 @@ function frequent({ items, quick = [] }: Store): Quick[] {
 
   const hidden = new Set(['biryani', 'auto', 'sandwich', 'bus']);
 
-  return [...quick, ...top].filter((x) => !hidden.has(x.n.toLowerCase()));
+  const removed = new Set(removedQuick.map((x) => x.toLowerCase()));
+
+  return [...quick, ...top].filter(
+    (x) => !hidden.has(x.n.toLowerCase()) && !removed.has(x.n.toLowerCase()),
+  );
 }
 
 export function AddSheet({ store, colors, setStore }: Props) {
@@ -38,6 +50,7 @@ export function AddSheet({ store, colors, setStore }: Props) {
   const [category, setCategory] = useState('food');
   const [note, setNote] = useState('');
   const [saved, setSaved] = useState(false);
+  const [editing, setEditing] = useState(false);
 
   const press = (key: string) =>
     setAmount((v) => (key === '⌫' ? v.slice(0, -1) : (v + key).replace(/^0+/, '').slice(0, 7)));
@@ -62,12 +75,20 @@ export function AddSheet({ store, colors, setStore }: Props) {
   const addQuick = (value: string) => {
     const n = value[0].toUpperCase() + value.slice(1);
     setStore((s) => {
-      const quick = s.quick ?? [];
+      const quick = s.quick ?? DEFAULT_QUICK;
+      const removedQuick = (s.removedQuick ?? []).filter((x) => x.toLowerCase() !== n.toLowerCase());
       if (quick.some((x) => x.n.toLowerCase() === n.toLowerCase())) return s;
-      return { ...s, quick: [...quick, { n, c: category, a: Number(amount) || 0 }] };
+      return { ...s, removedQuick, quick: [...quick, { n, c: category, a: Number(amount) || 0 }] };
     });
     setNote(n);
   };
+
+  const removeQuick = (n: string) =>
+    setStore((s) => ({
+      ...s,
+      quick: (s.quick ?? DEFAULT_QUICK).filter((x) => x.n.toLowerCase() !== n.toLowerCase()),
+      removedQuick: [...(s.removedQuick ?? []), n],
+    }));
 
   const save = () => {
     setStore((s) => {
@@ -96,11 +117,25 @@ export function AddSheet({ store, colors, setStore }: Props) {
         </div>
         <div className="freq" id="freq">
           {frequent(store).map((x) => (
-            <button key={x.n} onClick={() => pick(x)}>
+            <button
+              key={x.n}
+              className={editing ? 'removing' : ''}
+              aria-label={editing ? `Remove ${x.n}` : undefined}
+              onClick={() => (editing ? removeQuick(x.n) : pick(x))}
+            >
               {x.n}
+              {editing && ' ×'}
             </button>
           ))}
-          <AddNew placeholder="New item" label="Add item" maxLength={24} onAdd={addQuick} />
+          {!editing && (
+            <AddNew placeholder="New item" label="Add item" maxLength={24} onAdd={addQuick} />
+          )}
+          <button
+            className={`editq ${editing ? 'on' : ''}`}
+            onClick={() => setEditing((v) => !v)}
+          >
+            {editing ? 'Done' : 'Edit'}
+          </button>
         </div>
         <div className="cats" id="cats">
           {Object.keys(colors).map((k) => (

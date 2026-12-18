@@ -14,7 +14,7 @@ export function saveStore(store: Store) {
 export function loadStore(): Store {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-    if (Array.isArray(saved?.items)) return saved;
+    if (Array.isArray(saved?.items) ) return saved;
   } catch {
     return { items: [] };
   }

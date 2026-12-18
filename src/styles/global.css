@@ -730,3 +730,20 @@ button {
 button:focus:not(:focus-visible) {
   outline: none;
 }
+
+.toggle{display:flex;align-items:center;justify-content:space-between}
+.sw{width:48px;height:28px;border-radius:14px;border:0;padding:3px;background:#5a5f6e;cursor:pointer;transition:background .2s}
+.sw i{display:block;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw.on{background:var(--accent)}
+.sw.on i{transform:translateX(20px)}
+
+.monthnav{margin-left:auto;display:flex;align-items:center;gap:6px}
+.monthnav .monthpill{margin-left:0}
+.monthnav button{width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:inherit;font-size:18px;line-height:1;cursor:pointer}
+.monthnav button:disabled{opacity:.3;cursor:default}
+
+.freq .removing{outline:1px dashed #ff5d73;color:#ff5d73}
+.freq .editq{opacity:.75;font-size:.8em}
+.freq .editq.on{opacity:1;font-weight:600}
+
+.logo{width:36px;height:36px;border-radius:9px;display:block}

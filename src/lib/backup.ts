@@ -51,6 +51,9 @@ export function parseBackup(text: string): Store {
     }
     ids.add(item.id);
   }
-  const { items, cap, cats, quick } = data;
-  return { items, cap, cats, quick };
+  const { items, cap, cats, quick, calendar } = data;
+  const removedQuick = Array.isArray(data.removedQuick)
+    ? data.removedQuick.filter((x: unknown) => typeof x === 'string')
+    : undefined;
+  return { items, cap, cats, quick, calendar, removedQuick };
 }

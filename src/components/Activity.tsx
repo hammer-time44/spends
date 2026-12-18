@@ -1,0 +1,37 @@
+import { dayLabel, rupees } from '../lib/format';
+import { tint } from '../lib/tint';
+import type { Colors, Spend } from '../types';
+
+interface Props {
+  title: string;
+  rows: Spend[];
+  colors: Colors;
+  action?: { label: string; onClick: () => void };
+  empty: string;
+}
+
+export function Activity({ title, rows, colors, action, empty }: Props) {
+  return (
+    <section className="activity">
+      <div className="head">
+        <h2>{title}</h2>
+        {action && <button onClick={action.onClick}>{action.label}</button>}
+      </div>
+      {!rows.length && <div className="empty">{empty}</div>}
+      {rows.map((x) => (
+        <div key={x.id} className="item">
+          <span className="chipicon" style={tint(colors[x.c])}>
+            {x.n[0].toUpperCase()}
+          </span>
+          <div className="nm">
+            <b>{x.n}</b>
+            <small>
+              {x.c} · {dayLabel(x.d)}
+            </small>
+          </div>
+          <span className="amt">−{rupees(x.a)}</span>
+        </div>
+      ))}
+    </section>
+  );
+}
