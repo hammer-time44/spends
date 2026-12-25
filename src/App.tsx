@@ -7,6 +7,7 @@ import { SettingsView } from './components/SettingsView';
 import { SpendsView } from './components/SpendsView';
 import { useStore } from './hooks/useStore';
 import { colorsFor } from './lib/categories';
+import { monthKey } from './lib/stats';
 import { saveStore } from './lib/storage';
 import type { Tab } from './types';
 
@@ -18,7 +19,7 @@ interface InstallPrompt extends Event {
   prompt(): Promise<unknown>;
 }
 
-const initialTab = (): Tab => TABS.find((t) => `#${t}` === location.hash) ?? 'home';
+const initialTab = (): Tab => TABS.find((t) => `#${t}` === location.hash) ?? 'add';
 
 export default function App() {
   const [store, setStore] = useStore();
@@ -50,6 +51,11 @@ export default function App() {
 
   const remove = (id: number) =>
     setStore((s) => ({ ...s, items: s.items.filter((x) => x.id !== id) }));
+
+  const removeMonth = (key: string) => {
+    setStore((s) => ({ ...s, items: s.items.filter((x) => monthKey(x) !== key) }));
+    setMonth('all');
+  };
 
   const openMonth = (key: string) => {
     setMonth(key);
@@ -87,6 +93,7 @@ export default function App() {
             store={{ ...store, cap }}
             onSave={(next) => setStore((s) => ({ ...s, cap: next }))}
             onCalendar={(on) => setStore((s) => ({ ...s, calendar: on }))}
+            onDeleteMonth={removeMonth}
             onImport={(backup) => {
               if (!saveStore(backup)) return false;
               setStore(backup);

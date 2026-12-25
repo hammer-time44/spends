@@ -2,15 +2,17 @@ import { useRef, useState } from 'react';
 import { downloadBackup, parseBackup } from '../lib/backup';
 import { rupees } from '../lib/format';
 import type { Store } from '../types';
+import { DeleteMonth } from './DeleteMonth';
 
 interface Props {
   store: Store & { cap: number };
   onSave: (cap: number) => void;
   onCalendar: (on: boolean) => void;
   onImport: (backup: Store) => boolean;
+  onDeleteMonth: (month: string) => void;
 }
 
-export function SettingsView({ store, onSave, onCalendar, onImport }: Props) {
+export function SettingsView({ store, onSave, onCalendar, onImport, onDeleteMonth }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState<Store>();
   const [message, setMessage] = useState('');
@@ -93,6 +95,7 @@ export function SettingsView({ store, onSave, onCalendar, onImport }: Props) {
         )}
         {message && <span role="status">{message}</span>}
       </section>
+      <DeleteMonth items={store.items} onDelete={onDeleteMonth} />
     </>
   );
 }

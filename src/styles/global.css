@@ -731,7 +731,7 @@ button:focus:not(:focus-visible) {
   outline: none;
 }
 
-.toggle{display:flex;align-items:center;justify-content:space-between}
+.toggle{flex-direction:row;align-items:center;min-height:0;margin-top:16px;padding:12px 18px}
 .sw{width:48px;height:28px;border-radius:14px;border:0;padding:3px;background:#5a5f6e;cursor:pointer;transition:background .2s}
 .sw i{display:block;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
 .sw.on{background:var(--accent)}
@@ -747,3 +747,10 @@ button:focus:not(:focus-visible) {
 .freq .editq.on{opacity:1;font-weight:600}
 
 .logo{width:36px;height:36px;border-radius:9px;display:block}
+
+.delmonth{min-height:0;margin-top:16px}
+.delmonth > div{display:flex;flex-wrap:wrap;gap:8px}
+.delmonth select{flex:1;min-width:0;height:38px;border-radius:999px;border:1px solid var(--edge-soft);background:var(--field);color:var(--ink);padding:0 14px;font:inherit}
+.delmonth option{background:#14161f}
+.chip:disabled{opacity:.4;cursor:default}
+.chip.danger{background:#ff5d73;color:#2b0409;border-color:transparent}
