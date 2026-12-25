@@ -2,9 +2,9 @@
   --bg: #000;
   --ink: #f2f4f9;
   --muted: #a4acc0;
-  --accent: #4ade80;
-  --on-grad: #04210d;
-  --grad: linear-gradient(180deg, #6ee27a, #2fbf4f);
+  --accent: #60a5fa;
+  --on-grad: #03142e;
+  --grad: linear-gradient(180deg, #7ab8ff, #2f7ae5);
   --glass: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
   --glass-card: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.06));
   --edge: rgba(255, 255, 255, 0.15);
@@ -13,9 +13,9 @@
   --hi: inset 0 1px 0 rgba(255, 255, 255, 0.18);
   --blur: blur(22px) saturate(1.7);
   --shadow: 0 12px 34px -12px rgba(0, 0, 0, 0.9), 0 2px 6px rgba(0, 0, 0, 0.4);
-  --needs: #4ade80;
+  --needs: #60a5fa;
   --food: #f5a524;
-  --drinks: #38bdf8;
+  --drinks: #4ade80;
   --travel: #a78bfa;
   --fun: #f0457f;
   --other: #94a3b8;
@@ -50,7 +50,7 @@ body {
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(520px 380px at 12% 8%, rgba(34, 197, 94, 0.22), transparent 70%),
+    radial-gradient(520px 380px at 12% 8%, rgba(47, 122, 229, 0.22), transparent 70%),
     radial-gradient(560px 420px at 92% 18%, rgba(124, 92, 246, 0.22), transparent 70%),
     radial-gradient(520px 380px at 70% 95%, rgba(14, 165, 233, 0.16), transparent 70%);
 }
@@ -225,11 +225,11 @@ svg {
   stroke: rgba(255, 255, 255, 0.16);
 }
 .ring .val {
-  stroke: #6ee27a;
+  stroke: #7ab8ff;
   stroke-dasharray: 175.9;
   stroke-dashoffset: 175.9;
   transition: stroke-dashoffset 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
-  filter: drop-shadow(0 0 5px rgba(110, 226, 122, 0.55));
+  filter: drop-shadow(0 0 5px rgba(122, 184, 255, 0.55));
 }
 .ring b {
   font-size: 15px;
@@ -297,7 +297,7 @@ svg {
   border-color: rgba(255, 255, 255, 0.55);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    0 8px 20px -6px rgba(34, 197, 94, 0.65);
+    0 8px 20px -6px rgba(47, 122, 229, 0.65);
 }
 .chip.on i {
   background: var(--on-grad);
@@ -404,7 +404,7 @@ svg {
   margin-bottom: 14px;
   padding: 12px 16px;
   border-radius: 18px;
-  background: rgba(74, 222, 128, 0.14);
+  background: rgba(96, 165, 250, 0.14);
   border: 1px solid var(--accent);
   font-weight: 600;
 }
@@ -775,6 +775,10 @@ button{transition:transform .12s ease,filter .12s ease}
 button:not(:disabled):active{transform:scale(.93);filter:brightness(1.35)}
 .cats{position:relative;padding:8px 4px}
 .cats button.holding{animation:holding .35s ease forwards;border-color:var(--accent)}
-@keyframes holding{to{transform:scale(.86);background:rgba(74,222,128,.3)}}
-.cats button.dragging{position:relative;z-index:2;pointer-events:none;transition:none;border-color:var(--accent);outline:2px solid var(--accent);box-shadow:0 10px 22px rgba(74,222,128,.55)}
+@keyframes holding{to{transform:scale(.86);background:rgba(96, 165, 250,.3)}}
+.cats button.dragging{position:relative;z-index:2;pointer-events:none;transition:none;border-color:var(--accent);outline:2px solid var(--accent);box-shadow:0 10px 22px rgba(96, 165, 250,.55)}
 .catstatus{min-height:20px;margin-bottom:4px;text-align:center;font-size:12.5px;font-weight:600;color:var(--accent)}
+
+.confirm{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.7)}
+.confirm .tile{display:flex;flex-direction:column;gap:12px;width:100%;max-width:320px;background:#14161f}
+.confirm .tile > div{display:flex;justify-content:flex-end;gap:8px}

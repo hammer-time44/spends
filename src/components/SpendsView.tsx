@@ -14,6 +14,7 @@ interface Props {
 
 export function SpendsView({ items, colors, month, onClearMonth, onDelete }: Props) {
   const [filter, setFilter] = useState('all');
+  const [pending, setPending] = useState<Spend>();
   const categories = Object.keys(colors);
   const base = items.filter((x) => month === 'all' || monthKey(x) === month);
   const sum = total(base);
@@ -111,7 +112,7 @@ export function SpendsView({ items, colors, month, onClearMonth, onDelete }: Pro
                     <small>{x.c}</small>
                   </div>
                   <span className="amt">−{rupees(x.a)}</span>
-                  <button className="x" aria-label="Delete" onClick={() => onDelete(x.id)}>
+                  <button className="x" aria-label="Delete" onClick={() => setPending(x)}>
                     <svg viewBox="0 0 24 24">
                       <path d="M6 6l12 12M18 6 6 18" />
                     </svg>
@@ -122,6 +123,38 @@ export function SpendsView({ items, colors, month, onClearMonth, onDelete }: Pro
           );
         })}
       </div>
+
+      {pending && (
+        <div className="confirm" onClick={() => setPending(undefined)}>
+          <div
+            className="tile"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="confirm-title"
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => e.key === 'Escape' && setPending(undefined)}
+          >
+            <b id="confirm-title">Delete this spend?</b>
+            <span>
+              {pending.n} · {rupees(pending.a)}
+            </span>
+            <div>
+              <button className="chip" autoFocus onClick={() => setPending(undefined)}>
+                Cancel
+              </button>
+              <button
+                className="chip danger"
+                onClick={() => {
+                  onDelete(pending.id);
+                  setPending(undefined);
+                }}
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
