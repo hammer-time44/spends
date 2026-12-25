@@ -13,5 +13,13 @@ export const PALETTE = [
   '#a3e635',
 ];
 
-export const colorsFor = (custom: Category[] = []): Colors =>
-  Object.fromEntries([...BASE.map((k) => [k, `var(--${k})`]), ...custom.map(({ k, c }) => [k, c])]);
+export const isBuiltIn = (k: string) => BASE.includes(k);
+
+export const colorsFor = (custom: Category[] = [], order: string[] = []): Colors => {
+  const all: [string, string][] = [
+    ...BASE.map((k): [string, string] => [k, `var(--${k})`]),
+    ...custom.map(({ k, c }): [string, string] => [k, c]),
+  ];
+  const rank = (k: string) => (order.indexOf(k) + 1 || order.length + 1) - 1;
+  return Object.fromEntries(all.sort(([a], [b]) => rank(a) - rank(b)));
+};

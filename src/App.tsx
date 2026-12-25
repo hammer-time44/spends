@@ -26,7 +26,7 @@ export default function App() {
   const [tab, setTab] = useState(initialTab);
   const [month, setMonth] = useState('all');
   const [installPrompt, setInstallPrompt] = useState<InstallPrompt>();
-  const colors = colorsFor(store.cats);
+  const colors = colorsFor(store.cats, store.catOrder);
   const cap = store.cap ?? DEFAULT_CAP;
 
   useEffect(() => {

@@ -1,9 +1,8 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
-import { PALETTE } from '../lib/categories';
 import { rupees } from '../lib/format';
-import { tint } from '../lib/tint';
 import type { Colors, Quick, Store } from '../types';
 import { AddNew } from './AddNew';
+import { Categories } from './Categories';
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '00', '0', '⌫'];
 
@@ -59,17 +58,6 @@ export function AddSheet({ store, colors, setStore }: Props) {
     setNote(x.n);
     setCategory(x.c);
     setAmount((v) => v || (x.a ? String(x.a) : ''));
-  };
-
-  const addCategory = (value: string) => {
-    const k = value.toLowerCase();
-    if (!colors[k]) {
-      setStore((s) => {
-        const cats = s.cats ?? [];
-        return { ...s, cats: [...cats, { k, c: PALETTE[cats.length % PALETTE.length] }] };
-      });
-    }
-    setCategory(k);
   };
 
   const addQuick = (value: string) => {
@@ -137,20 +125,13 @@ export function AddSheet({ store, colors, setStore }: Props) {
             {editing ? 'Done' : 'Edit'}
           </button>
         </div>
-        <div className="cats" id="cats">
-          {Object.keys(colors).map((k) => (
-            <button key={k} className={category === k ? 'on' : ''} onClick={() => setCategory(k)}>
-              <i style={tint(colors[k])} />
-              {k}
-            </button>
-          ))}
-          <AddNew
-            placeholder="New category"
-            label="Add category"
-            maxLength={14}
-            onAdd={addCategory}
-          />
-        </div>
+        <Categories
+          store={store}
+          colors={colors}
+          selected={category}
+          onSelect={setCategory}
+          setStore={setStore}
+        />
         <input
           id="note"
           type="text"

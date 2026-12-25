@@ -3,7 +3,6 @@ import { dayLabel, monthLabel, rupees } from '../lib/format';
 import { biggest, byCategory, monthKey, total } from '../lib/stats';
 import { tint } from '../lib/tint';
 import type { Colors, Spend } from '../types';
-import { Bars } from './Bars';
 
 interface Props {
   items: Spend[];
@@ -56,16 +55,22 @@ export function SpendsView({ items, colors, month, onClearMonth, onDelete }: Pro
             <span className="sub">{rupees(sums.needs)} on needs</span>
           </div>
         </div>
-        <div className="tile">
+        <div className="tile bycat">
           <span className="cap">By category</span>
-          <Bars
-            bars={categories.map((k) => ({
-              label: k,
-              title: `${k} ${rupees(sums[k])}`,
-              value: sums[k],
-              color: colors[k],
-            }))}
-          />
+          {categories.map((k) => (
+            <div key={k} className="catrow">
+              <span>{k}</span>
+              <i>
+                <i
+                  style={{
+                    ...tint(colors[k]),
+                    width: `${(sums[k] / Math.max(...Object.values(sums), 1)) * 100}%`,
+                  }}
+                />
+              </i>
+              <b>{rupees(sums[k])}</b>
+            </div>
+          ))}
         </div>
       </section>
 

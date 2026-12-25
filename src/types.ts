@@ -24,6 +24,7 @@ export interface Store {
   cap?: number;
   calendar?: boolean;
   cats?: Category[];
+  catOrder?: string[];
   quick?: Quick[];
   removedQuick?: string[];
 }
