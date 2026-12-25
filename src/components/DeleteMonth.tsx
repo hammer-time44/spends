@@ -12,6 +12,7 @@ export function DeleteMonth({ items, onDelete }: Props) {
   const [picked, setPicked] = useState<string[]>([]);
   const [confirming, setConfirming] = useState(false);
   const [message, setMessage] = useState('');
+  const [open, setOpen] = useState(false);
   const months = monthKeys(items).reverse();
   const selected = months.filter((m) => picked.includes(m));
   const rows = items.filter((x) => selected.includes(monthKey(x)));
@@ -30,12 +31,16 @@ export function DeleteMonth({ items, onDelete }: Props) {
     setMessage(`Deleted ${count} from ${where}.`);
     setPicked([]);
     setConfirming(false);
+    setOpen(false);
   }
 
   return (
     <section className="tile delmonth">
-      <span className="cap">Delete months</span>
-      {confirming && rows.length ? (
+      <button className="delhead cap" aria-expanded={open} onClick={() => setOpen(!open)}>
+        Delete months
+        <span aria-hidden="true">{open ? '▴' : '▾'}</span>
+      </button>
+      {!open ? null : confirming && rows.length ? (
         <>
           <span role="alert">
             Delete {count} from {selected.map(monthLabel).join(', ')}? This cannot be undone. Export

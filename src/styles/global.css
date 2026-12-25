@@ -782,3 +782,4 @@ button:not(:disabled):active{transform:scale(.93);filter:brightness(1.35)}
 .confirm{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.7)}
 .confirm .tile{display:flex;flex-direction:column;gap:12px;width:100%;max-width:320px;background:#14161f}
 .confirm .tile > div{display:flex;justify-content:flex-end;gap:8px}
+.delhead{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:32px;padding:0;border:0;background:none;font:inherit;cursor:pointer}
