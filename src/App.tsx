@@ -52,8 +52,8 @@ export default function App() {
   const remove = (id: number) =>
     setStore((s) => ({ ...s, items: s.items.filter((x) => x.id !== id) }));
 
-  const removeMonth = (key: string) => {
-    setStore((s) => ({ ...s, items: s.items.filter((x) => monthKey(x) !== key) }));
+  const removeMonths = (keys: string[]) => {
+    setStore((s) => ({ ...s, items: s.items.filter((x) => !keys.includes(monthKey(x))) }));
     setMonth('all');
   };
 
@@ -93,7 +93,7 @@ export default function App() {
             store={{ ...store, cap }}
             onSave={(next) => setStore((s) => ({ ...s, cap: next }))}
             onCalendar={(on) => setStore((s) => ({ ...s, calendar: on }))}
-            onDeleteMonth={removeMonth}
+            onDeleteMonth={removeMonths}
             onImport={(backup) => {
               if (!saveStore(backup)) return false;
               setStore(backup);

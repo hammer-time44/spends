@@ -5,63 +5,82 @@ import type { Spend } from '../types';
 
 interface Props {
   items: Spend[];
-  onDelete: (month: string) => void;
+  onDelete: (months: string[]) => void;
 }
 
 export function DeleteMonth({ items, onDelete }: Props) {
-  const [month, setMonth] = useState('');
+  const [picked, setPicked] = useState<string[]>([]);
   const [confirming, setConfirming] = useState(false);
   const [message, setMessage] = useState('');
   const months = monthKeys(items).reverse();
-  const rows = items.filter((x) => monthKey(x) === month);
+  const selected = months.filter((m) => picked.includes(m));
+  const rows = items.filter((x) => selected.includes(monthKey(x)));
   const count = `${rows.length} ${rows.length === 1 ? 'spend' : 'spends'} (${rupees(total(rows))})`;
+  const where =
+    selected.length === 1 ? monthLabel(selected[0]) : `${selected.length} months`;
+  const all = months.length > 0 && selected.length === months.length;
+
+  function toggle(key: string) {
+    setMessage('');
+    setPicked((p) => (p.includes(key) ? p.filter((x) => x !== key) : [...p, key]));
+  }
 
   function remove() {
-    onDelete(month);
-    setMessage(`Deleted ${count} from ${monthLabel(month)}.`);
-    setMonth('');
+    onDelete(selected);
+    setMessage(`Deleted ${count} from ${where}.`);
+    setPicked([]);
     setConfirming(false);
   }
 
   return (
     <section className="tile delmonth">
-      <span className="cap">Delete a month</span>
+      <span className="cap">Delete months</span>
       {confirming && rows.length ? (
         <>
           <span role="alert">
-            Delete {count} from {monthLabel(month)}? This cannot be undone. Export JSON first if you
-            want a copy.
+            Delete {count} from {selected.map(monthLabel).join(', ')}? This cannot be undone. Export
+            JSON first if you want a copy.
           </span>
           <div>
             <button className="chip" onClick={() => setConfirming(false)}>
               Cancel
             </button>
             <button className="chip danger" onClick={remove}>
-              Delete month
+              Delete {where}
+            </button>
+          </div>
+        </>
+      ) : months.length ? (
+        <>
+          <div>
+            {months.map((key) => (
+              <button
+                key={key}
+                className={selected.includes(key) ? 'chip on' : 'chip'}
+                aria-pressed={selected.includes(key)}
+                onClick={() => toggle(key)}
+              >
+                {monthLabel(key)}
+              </button>
+            ))}
+          </div>
+          <div>
+            <button
+              className="chip"
+              onClick={() => {
+                setMessage('');
+                setPicked(all ? [] : months);
+              }}
+            >
+              {all ? 'Clear all' : 'Select all'}
+            </button>
+            <button className="chip danger" disabled={!rows.length} onClick={() => setConfirming(true)}>
+              Delete selected
             </button>
           </div>
         </>
       ) : (
-        <div>
-          <select
-            aria-label="Month to delete"
-            value={month}
-            onChange={(e) => {
-              setMonth(e.target.value);
-              setMessage('');
-            }}
-          >
-            <option value="">{months.length ? 'Choose a month' : 'No spends yet'}</option>
-            {months.map((key) => (
-              <option key={key} value={key}>
-                {monthLabel(key)}
-              </option>
-            ))}
-          </select>
-          <button className="chip" disabled={!rows.length} onClick={() => setConfirming(true)}>
-            Delete
-          </button>
-        </div>
+        <span>No spends yet</span>
       )}
       {message && <span role="status">{message}</span>}
     </section>

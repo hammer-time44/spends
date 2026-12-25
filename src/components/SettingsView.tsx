@@ -9,7 +9,7 @@ interface Props {
   onSave: (cap: number) => void;
   onCalendar: (on: boolean) => void;
   onImport: (backup: Store) => boolean;
-  onDeleteMonth: (month: string) => void;
+  onDeleteMonth: (months: string[]) => void;
 }
 
 export function SettingsView({ store, onSave, onCalendar, onImport, onDeleteMonth }: Props) {
