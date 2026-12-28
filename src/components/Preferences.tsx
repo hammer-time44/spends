@@ -1,3 +1,4 @@
+import { DateField } from './DateField';
 import { useState } from 'react';
 import { themes, type Store, type Colors } from '../types';
 import { todayKey } from '../lib/dates';
@@ -13,6 +14,7 @@ interface Props {
 }
 export function Preferences({ store, colors, hidden, toggle, update }: Props) {
   const [open, setOpen] = useState(false);
+  const [first, setFirst] = useState('');
   const rules = store.recurring ?? [];
   return (
     <>
@@ -115,7 +117,7 @@ export function Preferences({ store, colors, hidden, toggle, update }: Props) {
                       const form = e.currentTarget;
                       const data = new FormData(form);
                       const n = String(data.get('item')).trim();
-                      const next = String(data.get('start'));
+                      const next = first || todayKey();
                       if (!n) return;
                       update({
                         recurring: [
@@ -130,6 +132,7 @@ export function Preferences({ store, colors, hidden, toggle, update }: Props) {
                         ],
                       });
                       form.reset();
+                      setFirst('');
                     }}
                   >
                     <input
@@ -153,16 +156,12 @@ export function Preferences({ store, colors, hidden, toggle, update }: Props) {
                         <option key={k}>{k}</option>
                       ))}
                     </select>
-                    <label>
-                      First date
-                      <input
-                        name="start"
-                        type="date"
-                        required
-                        min={todayKey()}
-                        defaultValue={todayKey()}
-                      />
-                    </label>
+                    <DateField
+                      label="First date"
+                      future
+                      value={first || todayKey()}
+                      onChange={setFirst}
+                    />
                     <button className="chip on">Add monthly expense</button>
                   </form>
                 </>

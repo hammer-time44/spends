@@ -3,6 +3,8 @@ import { todayKey, toKey } from '../lib/dates';
 
 interface Props {
   value: string;
+  label?: string;
+  future?: boolean;
   onChange: (key: string) => void;
 }
 
@@ -11,10 +13,10 @@ const HEADS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const parse = (key: string) => new Date(`${key}T00:00:00`);
 
 // A calendar that opens right under the field, instead of the browser's centred popup.
-export function DateField({ value, onChange }: Props) {
+export function DateField({ value, onChange, label = 'Date', future = false }: Props) {
   const today = todayKey();
   const [open, setOpen] = useState(false);
-  const [month, setMonth] = useState(value.slice(0, 7));
+  const [month, setMonth] = useState((value || today).slice(0, 7));
   const [y, m] = month.split('-').map(Number);
   const offset = (new Date(y, m - 1, 1).getDay() + 6) % 7;
   const days = new Date(y, m, 0).getDate();
@@ -27,25 +29,35 @@ export function DateField({ value, onChange }: Props) {
         className="datebtn"
         aria-expanded={open}
         onClick={() => {
-          setMonth(value.slice(0, 7));
+          setMonth((value || today).slice(0, 7));
           setOpen(!open);
         }}
       >
-        <span>Date</span>
+        <span>{label}</span>
         <b>
-          {value === today
-            ? 'Today'
-            : parse(value).toLocaleDateString('en-GB', {
-                day: 'numeric',
-                month: 'short',
-                year: 'numeric',
-              })}
+          {!value
+            ? 'Any date'
+            : value === today
+              ? 'Today'
+              : parse(value).toLocaleDateString('en-GB', {
+                  day: 'numeric',
+                  month: 'short',
+                  year: 'numeric',
+                })}
         </b>
       </button>
       {open && (
-        <div className="cal" ref={(el) => el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })}>
+        <div
+          className="cal"
+          ref={(el) => el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })}
+        >
           <div className="calhead">
-            <button type="button" aria-label="Previous month" onClick={() => shift(-1)}>
+            <button
+              type="button"
+              aria-label="Previous month"
+              disabled={future && month <= today.slice(0, 7)}
+              onClick={() => shift(-1)}
+            >
               ‹
             </button>
             <b>
@@ -57,7 +69,7 @@ export function DateField({ value, onChange }: Props) {
             <button
               type="button"
               aria-label="Next month"
-              disabled={month >= today.slice(0, 7)}
+              disabled={!future && month >= today.slice(0, 7)}
               onClick={() => shift(1)}
             >
               ›
@@ -78,7 +90,7 @@ export function DateField({ value, onChange }: Props) {
                   type="button"
                   key={key}
                   className={`${key === value ? 'on' : ''} ${key === today ? 'now' : ''}`}
-                  disabled={key > today}
+                  disabled={future ? key < today : key > today}
                   onClick={() => {
                     onChange(key);
                     setOpen(false);

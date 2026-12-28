@@ -206,10 +206,8 @@
 .schedule .chip {
   justify-content: center;
 }
-.settings input[type='date'] {
-  display: block;
-  width: 100%;
-  max-width: 100%;
+.settings .calgrid button {
+  min-width: 0;
 }
 .settings .cap-summary {
   overflow-wrap: anywhere;
@@ -230,16 +228,7 @@
   border-radius: 20px;
   margin-bottom: 10px;
 }
-.freq {
-  padding-top: 8px;
-}
-.category-picker {
-  padding-top: 0;
-}
-.category-picker summary {
-  padding: 12px 0;
-  text-transform: capitalize;
-}
+.quick-group .freq,
 .category-picker .cats {
   padding-top: 0;
 }
@@ -263,13 +252,15 @@
   background: color-mix(in srgb, var(--bg) 80%, var(--field));
 }
 #v-spends .chips {
-  flex-wrap: nowrap;
-  overflow-x: auto;
+  flex-wrap: wrap;
   padding: 4px;
   margin-bottom: 0;
 }
 #v-spends .chip {
-  flex: none;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  min-height: 38px;
+  height: auto;
 }
 #v-spends .row {
   touch-action: pan-y;
@@ -340,15 +331,14 @@
   overflow-wrap: anywhere;
 }
 #v-months .bars {
-  overflow-x: auto;
-  gap: 8px;
+  gap: 3px;
 }
 #v-months .bars div {
-  min-width: 48px;
-  flex: 1 0 auto;
+  min-width: 0;
+  flex: 1 1 0;
 }
 #v-months .bars small {
-  font-size: 11px;
+  font-size: clamp(9px, 2.7vw, 11px);
 }
 #v-months .bars i {
   flex: none;

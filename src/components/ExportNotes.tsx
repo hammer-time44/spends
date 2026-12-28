@@ -1,3 +1,4 @@
+import { DateField } from './DateField';
 import { monthKeys } from '../lib/stats';
 import { monthLabel } from '../lib/format';
 import { useRef, useState } from 'react';
@@ -77,29 +78,35 @@ function NotesPreview({ items }: { items: Spend[] }) {
         <option value="custom">Custom dates</option>
       </select>
       {range === 'custom' && (
-        <div className="setting-actions">
-          <label>
-            From
-            <input
-              type="date"
-              value={from}
-              onChange={(e) => {
-                setFrom(e.target.value);
+        <div>
+          <DateField
+            label="From"
+            value={from}
+            onChange={(v) => {
+              setFrom(v);
+              setMessage('');
+            }}
+          />
+          <DateField
+            label="To"
+            value={to}
+            onChange={(v) => {
+              setTo(v);
+              setMessage('');
+            }}
+          />
+          {(from || to) && (
+            <button
+              className="chip"
+              onClick={() => {
+                setFrom('');
+                setTo('');
                 setMessage('');
               }}
-            />
-          </label>
-          <label>
-            To
-            <input
-              type="date"
-              value={to}
-              onChange={(e) => {
-                setTo(e.target.value);
-                setMessage('');
-              }}
-            />
-          </label>
+            >
+              Clear dates
+            </button>
+          )}
         </div>
       )}
       <span className="sub">

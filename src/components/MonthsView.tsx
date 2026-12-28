@@ -1,10 +1,14 @@
 import { useState } from 'react';
 import { useMoney } from './Privacy';
-import { monthLabel } from '../lib/format';
+
 import { biggest, byCategory, monthKey, monthKeys, total } from '../lib/stats';
 import { tint } from '../lib/tint';
 import type { Colors, Spend } from '../types';
 import { Bars } from './Bars';
+
+const shortMonth = (key: string) =>
+  new Date(key + '-01T00:00:00').toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
+const monthLabel = (key: string) => shortMonth(key) + ' ' + key.slice(0, 4);
 
 interface Props {
   items: Spend[];
@@ -51,7 +55,7 @@ export function MonthsView({ items, colors, cap, onPick }: Props) {
           <Bars
             height={145}
             bars={months.slice(-6).map((m) => ({
-              label: monthLabel(m.key),
+              label: shortMonth(m.key),
               title: monthLabel(m.key),
               value: category ? total(m.rows.filter((x) => x.c === category)) : m.sum,
               color: colors[category] ?? 'var(--accent)',

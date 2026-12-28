@@ -121,8 +121,7 @@ export function AddSheet({ store, colors, setStore }: Props) {
           <span className="cap">Amount</span>
           <b id="disp">{rupees(Number(amount))}</b>
         </div>
-        <div className="quick-group">
-          <span className="cap">Quick items</span>
+        <div className="quick-group" role="group" aria-label="Quick items">
           <div className="freq" id="freq">
             {frequent(store).map((x) => (
               <button
@@ -146,8 +145,7 @@ export function AddSheet({ store, colors, setStore }: Props) {
             </button>
           </div>
         </div>
-        <details className="category-picker" open>
-          <summary>Category · {category}</summary>
+        <div className="category-picker" role="group" aria-label="Category">
           <Categories
             store={store}
             colors={colors}
@@ -155,7 +153,7 @@ export function AddSheet({ store, colors, setStore }: Props) {
             onSelect={setCategory}
             setStore={setStore}
           />
-        </details>
+        </div>
         {!!store.limits?.[category] && (
           <span className={`limitnote ${warning ? (left <= 0 ? 'over' : 'near') : ''}`}>
             {warning && (left <= 0 ? '100% reached · ' : '80% reached · ')}
