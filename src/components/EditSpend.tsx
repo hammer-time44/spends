@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { todayKey } from '../lib/dates';
 import type { Colors, Spend } from '../types';
+import { DateField } from './DateField';
 
 interface Props {
   spend: Spend;
@@ -56,10 +57,7 @@ export function EditSpend({ spend, colors, onSave, onClose }: Props) {
             ))}
           </select>
         </label>
-        <label>
-          Date
-          <input type="date" max={todayKey()} value={date} onChange={(e) => setDate(e.target.value)} />
-        </label>
+        <DateField value={date} onChange={setDate} />
         <div>
           <button type="button" className="chip" onClick={onClose}>
             Cancel

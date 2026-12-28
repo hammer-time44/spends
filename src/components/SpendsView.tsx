@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { EditSpend } from './EditSpend';
+import { SureDelete } from './SureDelete';
 import { dayLabel, monthLabel, rupees } from '../lib/format';
 import { biggest, byCategory, monthKey, total } from '../lib/stats';
 import { tint } from '../lib/tint';
@@ -16,7 +17,6 @@ interface Props {
 
 export function SpendsView({ items, colors, month, onClearMonth, onDelete, onEdit }: Props) {
   const [filter, setFilter] = useState('all');
-  const [pending, setPending] = useState<Spend>();
   const [editing, setEditing] = useState<Spend>();
   const categories = Object.keys(colors);
   const base = items.filter((x) => month === 'all' || monthKey(x) === month);
@@ -120,11 +120,7 @@ export function SpendsView({ items, colors, month, onClearMonth, onDelete, onEdi
                       <path d="M4 20h4L19 9l-4-4L4 16z" />
                     </svg>
                   </button>
-                  <button className="x" aria-label="Delete" onClick={() => setPending(x)}>
-                    <svg viewBox="0 0 24 24">
-                      <path d="M6 6l12 12M18 6 6 18" />
-                    </svg>
-                  </button>
+                  <SureDelete label={x.n} onDelete={() => onDelete(x.id)} />
                 </div>
               ))}
             </div>
@@ -139,38 +135,6 @@ export function SpendsView({ items, colors, month, onClearMonth, onDelete, onEdi
           onSave={onEdit}
           onClose={() => setEditing(undefined)}
         />
-      )}
-
-      {pending && (
-        <div className="confirm" onClick={() => setPending(undefined)}>
-          <div
-            className="tile"
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="confirm-title"
-            onClick={(e) => e.stopPropagation()}
-            onKeyDown={(e) => e.key === 'Escape' && setPending(undefined)}
-          >
-            <b id="confirm-title">Delete this spend?</b>
-            <span>
-              {pending.n} · {rupees(pending.a)}
-            </span>
-            <div>
-              <button className="chip" autoFocus onClick={() => setPending(undefined)}>
-                Cancel
-              </button>
-              <button
-                className="chip danger"
-                onClick={() => {
-                  onDelete(pending.id);
-                  setPending(undefined);
-                }}
-              >
-                Delete
-              </button>
-            </div>
-          </div>
-        </div>
       )}
     </div>
   );

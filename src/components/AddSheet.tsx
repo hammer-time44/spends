@@ -4,6 +4,7 @@ import { rupees } from '../lib/format';
 import type { Colors, Quick, Store } from '../types';
 import { AddNew } from './AddNew';
 import { Categories } from './Categories';
+import { DateField } from './DateField';
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '00', '0', '⌫'];
 
@@ -144,18 +145,10 @@ export function AddSheet({ store, colors, setStore }: Props) {
           value={note}
           onChange={(e) => setNote(e.target.value)}
         />
-        <label className="datefield">
-          <span>{date ? 'Date' : 'Date: today'}</span>
-          <input
-            type="date"
-            max={todayKey()}
-            value={date || todayKey()}
-            onChange={(e) => {
-              const next = e.target.value;
-              setDate(next >= todayKey() ? '' : next);
-            }}
-          />
-        </label>
+        <DateField
+          value={date || todayKey()}
+          onChange={(next) => setDate(next >= todayKey() ? '' : next)}
+        />
         <div className="pad" id="pad">
           {KEYS.map((k) => (
             <button key={k} onClick={() => press(k)}>
