@@ -160,11 +160,6 @@ export function Home({
             <strong>{remaining < 0 ? 'Over today’s limit' : 'Left today'}</strong>
             <b className={remaining < 0 ? 'over' : ''}>{rupees(Math.abs(remaining))}</b>
           </div>
-          <progress aria-label="Daily limit used" max={Math.max(1, allowance)} value={todaySpent} />
-          <span className="sub">
-            {rupees(todaySpent)} spent of {rupees(allowance)} ·{' '}
-            {daily ? 'Daily limit' : 'Based on your remaining budget'}
-          </span>
         </section>
       )}
       {alerted.map((k) => (

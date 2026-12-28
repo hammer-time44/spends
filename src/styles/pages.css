@@ -121,11 +121,6 @@
   min-height: 0;
   margin-bottom: 12px;
 }
-.daily-card progress {
-  width: 100%;
-  accent-color: var(--accent);
-  height: 8px;
-}
 .notice {
   margin-bottom: 12px;
   padding: 12px 16px;
