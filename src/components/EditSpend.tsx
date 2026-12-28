@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { todayKey } from '../lib/dates';
 import type { Colors, Spend } from '../types';
+import { CategoryField } from './CategoryField';
 import { DateField } from './DateField';
 
 interface Props {
@@ -16,7 +17,6 @@ export function EditSpend({ spend, colors, onSave, onClose }: Props) {
   const [category, setCategory] = useState(spend.c);
   const [date, setDate] = useState(spend.d);
   const valid = Number(amount) > 0 && date !== '' && date <= todayKey();
-  const categories = Object.keys(colors);
 
   return (
     <div className="confirm" onClick={onClose}>
@@ -47,15 +47,7 @@ export function EditSpend({ spend, colors, onSave, onClose }: Props) {
           Name
           <input value={name} onChange={(e) => setName(e.target.value)} />
         </label>
-        <label>
-          Category
-          <select value={category} onChange={(e) => setCategory(e.target.value)}>
-            {!categories.includes(spend.c) && <option>{spend.c}</option>}
-            {categories.map((k) => (
-              <option key={k}>{k}</option>
-            ))}
-          </select>
-        </label>
+        <CategoryField value={category} colors={colors} onChange={setCategory} />
         <DateField value={date} onChange={setDate} />
         <div>
           <button type="button" className="chip" onClick={onClose}>

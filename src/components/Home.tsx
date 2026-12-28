@@ -13,6 +13,7 @@ interface Props {
   colors: Colors;
   cap: number;
   calendar: boolean;
+  limits: Record<string, number>;
   onSeeAll: () => void;
   onBackup: () => Promise<boolean>;
 }
@@ -24,7 +25,7 @@ const HEADS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const ringColor = (used: number) =>
   used >= 1 ? '#ff5d73' : used >= 0.75 ? '#ffb340' : 'var(--accent)';
 
-export function Home({ items, colors, cap, calendar, onSeeAll, onBackup }: Props) {
+export function Home({ items, colors, cap, calendar, limits, onSeeAll, onBackup }: Props) {
   const [, setBackedUp] = useState(false);
   const reminder = backupReminder(items);
   const today = todayKey();
@@ -138,6 +139,32 @@ export function Home({ items, colors, cap, calendar, onSeeAll, onBackup }: Props
         colors={colors}
         empty="Nothing logged this day."
       />
+
+      {Object.keys(limits).some((k) => k in colors) && (
+        <section className="tile limits">
+          <span className="cap">Category limits</span>
+          {Object.keys(colors)
+            .filter((k) => limits[k])
+            .map((k) => {
+              const share = cats[k] / limits[k];
+
+              return (
+                <div
+                  key={k}
+                  className={`limitbar ${share > 1 ? 'over' : share >= 0.75 ? 'near' : ''}`}
+                >
+                  <div>
+                    <span>{k}</span>
+                    <b>
+                      {rupees(cats[k])} of {rupees(limits[k])}
+                    </b>
+                  </div>
+                  <progress max={1} value={Math.min(1, share)} aria-label={`${k} limit used`} />
+                </div>
+              );
+            })}
+        </section>
+      )}
 
       <section className="tile split">
         <span className="cap">Where it went</span>

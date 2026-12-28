@@ -190,6 +190,11 @@ export function Categories({ store, colors, selected, onSelect, setStore }: Prop
       items: s.items.map(swap),
       quick: s.quick?.map(swap),
       cats: (s.cats ?? []).flatMap((x) => (x.k !== old ? [x] : keep ? [{ ...x, k: next }] : [])),
+      limits: Object.fromEntries(
+        Object.entries(s.limits ?? {}).flatMap(([k, v]) =>
+          k !== old ? [[k, v]] : keep ? [[next, v]] : [],
+        ),
+      ),
       catOrder: s.catOrder?.flatMap((k) => (k !== old ? [k] : keep ? [next] : [])),
     }));
     if (selected === old) onSelect(next);

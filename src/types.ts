@@ -25,6 +25,7 @@ export interface Store {
   calendar?: boolean;
   cats?: Category[];
   catOrder?: string[];
+  limits?: Record<string, number>;
   quick?: Quick[];
   removedQuick?: string[];
 }

@@ -1,6 +1,7 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { todayKey } from '../lib/dates';
-import { rupees } from '../lib/format';
+import { monthLabel, rupees } from '../lib/format';
+import { total } from '../lib/stats';
 import type { Colors, Quick, Store } from '../types';
 import { AddNew } from './AddNew';
 import { Categories } from './Categories';
@@ -54,6 +55,11 @@ export function AddSheet({ store, colors, setStore }: Props) {
   const [editing, setEditing] = useState(false);
   // Empty means today, worked out when saving so an open app never uses a stale date.
   const [date, setDate] = useState('');
+
+  // What the chosen category has left in the month of the chosen date, counting this amount.
+  const month = (date || todayKey()).slice(0, 7);
+  const spent = total(store.items.filter((x) => x.c === category && x.d.startsWith(month)));
+  const left = (store.limits?.[category] ?? 0) - spent - Number(amount);
 
   const press = (key: string) =>
     setAmount((v) => (key === '⌫' ? v.slice(0, -1) : (v + key).replace(/^0+/, '').slice(0, 7)));
@@ -137,6 +143,11 @@ export function AddSheet({ store, colors, setStore }: Props) {
           onSelect={setCategory}
           setStore={setStore}
         />
+        {!!store.limits?.[category] && (
+          <span className={`limitnote ${left < 0 ? 'over' : ''}`}>
+            {rupees(Math.abs(left))} {left < 0 ? 'over the' : 'left in the'} {category} limit for {monthLabel(month)}
+          </span>
+        )}
         <input
           id="note"
           type="text"

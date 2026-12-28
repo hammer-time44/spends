@@ -795,7 +795,7 @@ button:not(:disabled):active{transform:scale(.98);filter:brightness(1.15)}
 .datepick{margin:8px 0}
 .datebtn{display:flex;justify-content:space-between;align-items:center;width:100%;height:40px;padding:0 14px;border-radius:14px;border:1px solid var(--edge-soft);background:var(--field);color:var(--muted);font:inherit;cursor:pointer}
 .datebtn b{color:var(--ink)}
-.cal{margin-top:6px;padding:10px;border-radius:18px;border:1px solid var(--edge-soft);background:var(--field);color:var(--ink);animation:reveal .55s ease-out;scroll-margin-bottom:100px}
+.cal{margin-top:6px;padding:10px;border-radius:18px;border:1px solid var(--edge-soft);background:var(--field);color:var(--ink);animation:reveal .2s ease-out;scroll-margin-bottom:100px}
 .calhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
 .calgrid em{font-style:normal;font-size:12px;color:var(--muted)}
@@ -814,3 +814,24 @@ button:not(:disabled):active{transform:scale(.98);filter:brightness(1.15)}
 .row.going{pointer-events:none;animation:go .3s ease-in forwards}
 @keyframes go{to{opacity:0;transform:translateX(-40%)}}
 .confirm .editform > .datepick{display:block;flex:none;margin:0}
+
+.notes,.limits{display:flex;flex-direction:column;gap:10px}
+.notes textarea,.limits input{border-radius:14px;border:1px solid var(--edge-soft);background:var(--field);color:var(--ink);padding:10px 12px;font:inherit}
+.notes textarea{width:100%;box-sizing:border-box;resize:vertical}
+.notes ul{list-style:none;margin:0;padding:0;max-height:200px;overflow-y:auto}
+.notes li{display:flex;justify-content:space-between;padding:4px 0}
+.notes small{color:var(--muted)}
+.limits label{display:flex;justify-content:space-between;align-items:center;gap:10px;text-transform:capitalize}
+.limits input{width:120px;height:38px}
+.undo{position:fixed;z-index:40;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom,0px));max-width:420px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-radius:20px;border:1px solid var(--edge-soft);background:#1c1f2b;color:var(--ink);animation:fade .3s}
+.limitnote{display:block;margin:0 0 8px;color:var(--muted);font-size:13px}
+.near{color:#ffb340}.over{color:#ff5d73}
+.limitbar{display:flex;flex-direction:column;gap:4px;text-transform:capitalize}
+.limitbar div{display:flex;justify-content:space-between}
+.limitbar progress{width:100%;height:6px;accent-color:var(--accent)}
+.limitbar.near progress{accent-color:#ffb340}.limitbar.over progress{accent-color:#ff5d73}
+.limitbar{text-transform:none}.limitbar span{text-transform:capitalize}
+.catvalue{text-transform:capitalize}
+.cal.catlist{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cal.catlist button{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;text-transform:capitalize}
+.cal.catlist i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--accent))}

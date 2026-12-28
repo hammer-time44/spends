@@ -74,11 +74,14 @@ export function parseBackup(text: string): Store {
     ids.add(item.id);
   }
   const { items, cap, cats, quick, calendar } = data;
+  const limits = data.limits
+    ? Object.fromEntries(Object.entries(data.limits).filter(([, v]) => amount(v)))
+    : undefined;
   const removedQuick = Array.isArray(data.removedQuick)
     ? data.removedQuick.filter((x: unknown) => typeof x === 'string')
     : undefined;
   const catOrder = Array.isArray(data.catOrder)
     ? data.catOrder.filter((x: unknown) => typeof x === 'string')
     : undefined;
-  return { items, cap, cats, catOrder, quick, calendar, removedQuick };
+  return { items, cap, cats, catOrder, quick, calendar, removedQuick, limits };
 }
