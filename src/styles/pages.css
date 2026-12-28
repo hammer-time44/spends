@@ -351,6 +351,83 @@
 #v-months .bars span {
   font-size: 11px;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes panel-enter {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  @keyframes trend-rise {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  #v-spends,
+  #v-months,
+  .settings,
+  body.pg-add .sheet {
+    animation: fade 180ms ease-out;
+  }
+  #v-months .mtot,
+  #v-months .mgrid,
+  #v-spends .tray,
+  .settings .tile,
+  .quick-group,
+  .category-picker,
+  .sheet .pad,
+  .settings .setting-toggle ~ *,
+  .settings form,
+  #v-months .mc[open] > :not(summary),
+  #v-spends .fold[open] > .stats,
+  .catedit {
+    animation: panel-enter 240ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+  }
+  #v-months .mgrid,
+  .sheet .pad,
+  .settings .tile:nth-of-type(n + 2) {
+    animation-delay: 45ms;
+  }
+  #v-spends .row:not(.going) {
+    animation: fade 160ms ease-out;
+  }
+  #v-months .bars i {
+    transform-origin: bottom;
+    animation: trend-rise 420ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+    transition:
+      height 300ms ease-out,
+      background-color 220ms ease;
+  }
+  #v-months .bars div:nth-child(2) i {
+    animation-delay: 30ms;
+  }
+  #v-months .bars div:nth-child(3) i {
+    animation-delay: 60ms;
+  }
+  #v-months .bars div:nth-child(4) i {
+    animation-delay: 90ms;
+  }
+  #v-months .bars div:nth-child(5) i {
+    animation-delay: 120ms;
+  }
+  #v-months .bars div:nth-child(6) i {
+    animation-delay: 150ms;
+  }
+  .settings .setting-toggle .ico {
+    transition: transform 180ms ease-out;
+  }
+  .settings .tile,
+  .settings [role='switch'] i,
+  .settings .chip,
+  .nav .tab {
+    transition:
+      background-color 200ms ease,
+      color 160ms ease,
+      border-color 200ms ease,
+      transform 120ms ease;
+  }
+}
 @media (max-width: 370px) {
   .brand .monthnav {
     width: 100%;
