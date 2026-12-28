@@ -1,18 +1,66 @@
 import { useRef, useState } from 'react';
 import { downloadBackup, parseBackup } from '../lib/backup';
 import { rupees } from '../lib/format';
-import type { Store } from '../types';
+import type { Colors, Store } from '../types';
 import { DeleteMonth } from './DeleteMonth';
+import { ExportNotes } from './ExportNotes';
+import { Limits } from './Limits';
+import '../styles/settings.css';
 
 interface Props {
   store: Store & { cap: number };
+  colors: Colors;
   onSave: (cap: number) => void;
+  onLimitChange: (category: string, limit: number) => void;
+  onInstall?: () => void;
   onCalendar: (on: boolean) => void;
   onImport: (backup: Store) => boolean;
   onDeleteMonth: (months: string[]) => void;
 }
 
-export function SettingsView({ store, onSave, onCalendar, onImport, onDeleteMonth }: Props) {
+export function SettingsView({
+  store,
+  colors,
+  onSave,
+  onLimitChange,
+  onCalendar,
+  onInstall,
+  onImport,
+  onDeleteMonth,
+}: Props) {
+  return (
+    <main className="settings">
+      <header>
+        <h1>Settings</h1>
+        {onInstall && (
+          <button className="chip" onClick={onInstall}>
+            Install Spends
+          </button>
+        )}
+      </header>
+      <div className="tile">
+        <MonthlyCap key={store.cap} cap={store.cap} onSave={onSave} />
+        <Limits colors={colors} limits={store.limits ?? {}} onChange={onLimitChange} />
+        <button
+          role="switch"
+          aria-checked={!!store.calendar}
+          onClick={() => onCalendar(!store.calendar)}
+        >
+          Calendar on Home
+          <i />
+        </button>
+      </div>
+      <h2>Your data</h2>
+      <div className="tile">
+        <ExportNotes items={store.items} />
+        <Backup store={store} onImport={onImport} />
+        <DeleteMonth items={store.items} onDelete={onDeleteMonth} />
+      </div>
+    </main>
+  );
+}
+
+function Backup({ store, onImport }: Pick<Props, 'store' | 'onImport'>) {
   const input = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState<Store>();
   const [message, setMessage] = useState('');
@@ -40,85 +88,93 @@ export function SettingsView({ store, onSave, onCalendar, onImport, onDeleteMont
   }
 
   return (
-    <>
-      <MonthlyCap key={store.cap} cap={store.cap} onSave={onSave} />
-      <div className="tile toggle">
-        <span>Calendar on Home</span>
-        <button
-          role="switch"
-          aria-checked={!!store.calendar}
-          aria-label="Calendar on Home"
-          className={store.calendar ? 'sw on' : 'sw'}
-          onClick={() => onCalendar(!store.calendar)}
-        >
-          <i />
-        </button>
-      </div>
-      <section className="tile backup">
-        {pending ? (
-          <>
-            <span role="alert">
-              Replace all current spends and settings with this backup? It contains{' '}
-              {pending.items.length} {pending.items.length === 1 ? 'spend' : 'spends'}.
-            </span>
-            <div>
-              <button className="chip" onClick={() => setPending(undefined)}>
-                Cancel
-              </button>
-              <button className="chip on" onClick={() => restore(pending)}>
-                Replace data
-              </button>
-            </div>
-          </>
-        ) : (
-          <>
-            <div>
-              <button className="chip" onClick={() => void downloadBackup(store)}>
-                Export JSON
-              </button>
-              <button className="chip" disabled={reading} onClick={() => input.current?.click()}>
-                {reading ? 'Reading…' : 'Import JSON'}
-              </button>
-            </div>
-            <input
-              hidden
-              ref={input}
-              type="file"
-              accept=".json,application/json"
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                event.target.value = '';
-                if (file) void readBackup(file);
-              }}
-            />
-          </>
-        )}
-        {message && <span role="status">{message}</span>}
-      </section>
-      <DeleteMonth items={store.items} onDelete={onDeleteMonth} />
-    </>
+    <section>
+      <strong>Backup and restore</strong>
+      {pending ? (
+        <>
+          <span role="alert">
+            Replace all current spends and settings with this backup? It contains{' '}
+            {pending.items.length} {pending.items.length === 1 ? 'spend' : 'spends'}.
+          </span>
+          <div className="setting-actions">
+            <button className="chip" onClick={() => setPending(undefined)}>
+              Cancel
+            </button>
+            <button className="chip on" onClick={() => restore(pending)}>
+              Replace data
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="setting-actions">
+            <button className="chip" onClick={() => void downloadBackup(store)}>
+              Export JSON
+            </button>
+            <button className="chip" disabled={reading} onClick={() => input.current?.click()}>
+              {reading ? 'Reading…' : 'Import JSON'}
+            </button>
+          </div>
+          <input
+            hidden
+            ref={input}
+            type="file"
+            accept=".json,application/json"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = '';
+              if (file) void readBackup(file);
+            }}
+          />
+        </>
+      )}
+      {message && <span role="status">{message}</span>}
+    </section>
   );
 }
 
 function MonthlyCap({ cap, onSave }: { cap: number; onSave: Props['onSave'] }) {
   const [value, setValue] = useState(String(cap));
+  const [editing, setEditing] = useState(false);
   const next = Number(value);
 
   return (
-    <div className="tile">
-      <span className="cap">Monthly cap</span>
-      <span className="big">{rupees(cap)}</span>
-      <input
-        id="note"
-        type="text"
-        inputMode="numeric"
-        aria-label="New monthly cap"
-        value={value}
-        onChange={(e) => setValue(e.target.value.replace(/\D/g, '').slice(0, 7))}
-      />
-      <button className="save" disabled={!next || next === cap} onClick={() => onSave(next)}>
-        Change cap
-      </button>
-    </div>
+    <section>
+      <div className="cap-summary">
+        <div>
+          <strong>Monthly cap</strong>
+          <span className="big">{rupees(cap)}</span>
+        </div>
+        <button
+          className="chip"
+          aria-expanded={editing}
+          onClick={() => {
+            setValue(String(cap));
+            setEditing(!editing);
+          }}
+        >
+          {editing ? 'Cancel' : 'Edit'}
+        </button>
+      </div>
+      {editing && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (next && next !== cap) onSave(next);
+          }}
+        >
+          <input
+            type="text"
+            inputMode="numeric"
+            aria-label="New monthly cap"
+            value={value}
+            onChange={(e) => setValue(e.target.value.replace(/\D/g, '').slice(0, 7))}
+          />
+          <button className="chip on" disabled={!next || next === cap}>
+            Change cap
+          </button>
+        </form>
+      )}
+    </section>
   );
 }

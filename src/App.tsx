@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AddSheet } from './components/AddSheet';
 import { Home } from './components/Home';
-import { ImportNotes } from './components/ImportNotes';
-import { Limits } from './components/Limits';
 import { MonthsView } from './components/MonthsView';
 import { Nav } from './components/Nav';
 import { SettingsView } from './components/SettingsView';
@@ -98,7 +96,15 @@ export default function App() {
         style={{ paddingTop: 'max(20px, env(safe-area-inset-top, 0px))' }}
       >
         {tab === 'home' && (
-          <Home limits={store.limits ?? {}} items={store.items} colors={colors} cap={cap} calendar={!!store.calendar} onSeeAll={() => setTab('spends')} onBackup={() => downloadBackup(store)} />
+          <Home
+            limits={store.limits ?? {}}
+            items={store.items}
+            colors={colors}
+            cap={cap}
+            calendar={!!store.calendar}
+            onSeeAll={() => setTab('spends')}
+            onBackup={() => downloadBackup(store)}
+          />
         )}
         {tab === 'spends' && (
           <div id="v-spends">
@@ -109,7 +115,10 @@ export default function App() {
               onClearMonth={() => setMonth('all')}
               onDelete={remove}
               onEdit={(next) =>
-                setStore((s) => ({ ...s, items: s.items.map((x) => (x.id === next.id ? next : x)) }))
+                setStore((s) => ({
+                  ...s,
+                  items: s.items.map((x) => (x.id === next.id ? next : x)),
+                }))
               }
             />
           </div>
@@ -122,7 +131,22 @@ export default function App() {
         {tab === 'settings' && (
           <SettingsView
             store={{ ...store, cap }}
+            colors={colors}
             onSave={(next) => setStore((s) => ({ ...s, cap: next }))}
+            onLimitChange={(category, value) =>
+              setStore((s) => {
+                const limits = { ...s.limits, [category]: value };
+                if (!value) delete limits[category];
+                return { ...s, limits };
+              })
+            }
+            onInstall={
+              installPrompt &&
+              (() => {
+                setInstallPrompt(undefined);
+                void installPrompt.prompt();
+              })
+            }
             onCalendar={(on) => setStore((s) => ({ ...s, calendar: on }))}
             onDeleteMonth={removeMonths}
             onImport={(backup) => {
@@ -133,45 +157,6 @@ export default function App() {
               return true;
             }}
           />
-        )}
-        {tab === 'settings' && (
-          <>
-            <Limits
-              colors={colors}
-              limits={store.limits ?? {}}
-              onChange={(k, v) =>
-                setStore((s) => {
-                  const limits = { ...s.limits, [k]: v };
-                  if (!v) delete limits[k];
-                  return { ...s, limits };
-                })
-              }
-            />
-            <ImportNotes
-              items={store.items}
-              colors={colors}
-              onAdd={(rows) =>
-                setStore((s) => {
-                  const top = Math.max(0, ...s.items.map((x) => x.id));
-                  const added = rows.map((x, i) => ({ ...x, id: top + i + 1 })).reverse();
-                  return { ...s, items: [...added, ...s.items] };
-                })
-              }
-            />
-          </>
-        )}
-        {tab === 'settings' && installPrompt && (
-          <div className="tile">
-            <button
-              className="chip"
-              onClick={() => {
-                setInstallPrompt(undefined);
-                void installPrompt.prompt();
-              }}
-            >
-              Install Spends
-            </button>
-          </div>
         )}
       </div>
 

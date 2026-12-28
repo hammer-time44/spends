@@ -1,0 +1,175 @@
+.settings {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.settings header,
+.settings .cap-summary,
+.settings [role='switch'],
+.settings .setting-toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.settings header {
+  margin: 8px 0 20px;
+}
+
+.settings h2 {
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  margin: 24px 0 10px;
+}
+
+.settings .tile {
+  padding: 0 18px;
+  gap: 0;
+  font-size: 15px;
+}
+
+.settings .tile > * + * {
+  border-top: 1px solid var(--edge-soft);
+}
+
+.settings section,
+.settings .category-limits {
+  display: flex;
+  flex-direction: column;
+}
+
+.settings section > :not(.setting-toggle) {
+  margin-bottom: 14px;
+}
+
+.settings section > :first-child:not(.setting-toggle) {
+  margin-top: 16px;
+}
+
+.settings .category-limits {
+  gap: 12px;
+}
+
+.settings .big {
+  display: block;
+  margin-top: 6px;
+  font-size: clamp(26px, 8vw, 34px);
+}
+
+.settings strong,
+.settings .setting-toggle,
+.settings [role='switch'] {
+  font-weight: 600;
+}
+
+.settings .setting-toggle,
+.settings [role='switch'] {
+  width: 100%;
+  text-align: left;
+  flex-wrap: nowrap;
+  min-height: 56px;
+}
+
+.settings .setting-toggle span {
+  flex: 1;
+}
+
+.settings .setting-toggle small,
+.settings .ico {
+  color: var(--muted);
+}
+
+.settings .ico {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.settings [aria-expanded='true'] .ico {
+  transform: rotate(90deg);
+}
+
+.settings .delmonth .setting-toggle {
+  color: #ff8394;
+}
+
+.settings .setting-actions,
+.settings .delmonth > div,
+.settings form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.settings .chip {
+  height: 42px;
+  padding: 0 14px;
+}
+
+.settings input:not([hidden]),
+.settings textarea {
+  min-width: 0;
+  border-radius: 14px;
+  border: 1px solid var(--edge);
+  background: var(--field);
+  color: var(--ink);
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 16px;
+  scroll-margin-bottom: 112px;
+}
+
+.settings textarea {
+  width: 100%;
+  resize: vertical;
+  overflow-wrap: anywhere;
+}
+
+.settings form input {
+  flex: 1 1 110px;
+}
+
+.settings .category-limits label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-transform: capitalize;
+}
+
+.settings .category-limits label span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.settings .category-limits input {
+  width: 112px;
+  text-align: right;
+}
+
+.settings [role='switch'] i {
+  flex: 0 0 48px;
+  border-radius: 14px;
+  padding: 3px;
+  background: #5a5f6e;
+}
+
+.settings [role='switch'] i::before {
+  content: '';
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s;
+}
+
+.settings [aria-checked='true'] i {
+  background: var(--accent);
+}
+
+.settings [aria-checked='true'] i::before {
+  transform: translateX(20px);
+}

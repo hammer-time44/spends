@@ -175,15 +175,6 @@ svg {
   padding: 16px 18px;
   border-radius: 28px;
 }
-.backup {
-  min-height: auto;
-  margin-top: 16px;
-}
-.backup > div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
 .cap {
   color: var(--muted);
   font-size: 12.5px;
@@ -731,11 +722,6 @@ button:focus:not(:focus-visible) {
   outline: none;
 }
 
-.toggle{flex-direction:row;align-items:center;min-height:0;margin-top:16px;padding:12px 18px}
-.sw{width:48px;height:28px;border-radius:14px;border:0;padding:3px;background:#5a5f6e;cursor:pointer;transition:background .2s}
-.sw i{display:block;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
-.sw.on{background:var(--accent)}
-.sw.on i{transform:translateX(20px)}
 
 .monthnav{margin-left:auto;display:flex;align-items:center;gap:6px}
 .monthnav .monthpill{margin-left:0}
@@ -748,10 +734,6 @@ button:focus:not(:focus-visible) {
 
 .logo{width:36px;height:36px;border-radius:9px;display:block}
 
-.delmonth{min-height:0;margin-top:16px}
-.delmonth > div{display:flex;flex-wrap:wrap;gap:8px}
-.delmonth select{flex:1;min-width:0;height:38px;border-radius:999px;border:1px solid var(--edge-soft);background:var(--field);color:var(--ink);padding:0 14px;font:inherit}
-.delmonth option{background:#14161f}
 .chip:disabled{opacity:.4;cursor:default}
 .chip.danger{background:#ff5d73;color:#2b0409;border-color:transparent}
 
@@ -782,7 +764,6 @@ button:not(:disabled):active{transform:scale(.98);filter:brightness(1.15)}
 .confirm{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.7)}
 .confirm .tile{display:flex;flex-direction:column;gap:12px;width:100%;max-width:320px;background:#14161f}
 .confirm .tile > div{display:flex;justify-content:flex-end;gap:8px}
-.delhead{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:32px;padding:0;border:0;background:none;font:inherit;cursor:pointer}
 
 .datefield{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;color:var(--muted)}
 .datefield input,.editform input,.editform select{height:38px;min-width:0;border-radius:14px;border:1px solid var(--edge-soft);background:var(--field);color:var(--ink);padding:0 12px;font:inherit}
@@ -815,14 +796,6 @@ button:not(:disabled):active{transform:scale(.98);filter:brightness(1.15)}
 @keyframes go{to{opacity:0;transform:translateX(-40%)}}
 .confirm .editform > .datepick{display:block;flex:none;margin:0}
 
-.notes,.limits{display:flex;flex-direction:column;gap:10px}
-.notes textarea,.limits input{border-radius:14px;border:1px solid var(--edge-soft);background:var(--field);color:var(--ink);padding:10px 12px;font:inherit}
-.notes textarea{width:100%;box-sizing:border-box;resize:vertical}
-.notes ul{list-style:none;margin:0;padding:0;max-height:200px;overflow-y:auto}
-.notes li{display:flex;justify-content:space-between;padding:4px 0}
-.notes small{color:var(--muted)}
-.limits label{display:flex;justify-content:space-between;align-items:center;gap:10px;text-transform:capitalize}
-.limits input{width:120px;height:38px}
 .undo{position:fixed;z-index:40;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom,0px));max-width:420px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-radius:20px;border:1px solid var(--edge-soft);background:#1c1f2b;color:var(--ink);animation:fade .3s}
 .limitnote{display:block;margin:0 0 8px;color:var(--muted);font-size:13px}
 .near{color:#ffb340}.over{color:#ff5d73}

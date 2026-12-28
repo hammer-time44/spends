@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { monthLabel, rupees } from '../lib/format';
 import { monthKey, monthKeys, total } from '../lib/stats';
 import type { Spend } from '../types';
+import { SettingToggle } from './SettingToggle';
 
 interface Props {
   items: Spend[];
@@ -17,8 +18,7 @@ export function DeleteMonth({ items, onDelete }: Props) {
   const selected = months.filter((m) => picked.includes(m));
   const rows = items.filter((x) => selected.includes(monthKey(x)));
   const count = `${rows.length} ${rows.length === 1 ? 'spend' : 'spends'} (${rupees(total(rows))})`;
-  const where =
-    selected.length === 1 ? monthLabel(selected[0]) : `${selected.length} months`;
+  const where = selected.length === 1 ? monthLabel(selected[0]) : `${selected.length} months`;
   const all = months.length > 0 && selected.length === months.length;
 
   function toggle(key: string) {
@@ -35,11 +35,16 @@ export function DeleteMonth({ items, onDelete }: Props) {
   }
 
   return (
-    <section className="tile delmonth">
-      <button className="delhead cap" aria-expanded={open} onClick={() => setOpen(!open)}>
-        Delete months
-        <span aria-hidden="true">{open ? '▴' : '▾'}</span>
-      </button>
+    <section className="delmonth">
+      <SettingToggle
+        label="Delete months"
+        open={open}
+        onToggle={() => {
+          setOpen(!open);
+          setConfirming(false);
+          setMessage('');
+        }}
+      />
       {!open ? null : confirming && rows.length ? (
         <>
           <span role="alert">
@@ -79,7 +84,11 @@ export function DeleteMonth({ items, onDelete }: Props) {
             >
               {all ? 'Clear all' : 'Select all'}
             </button>
-            <button className="chip danger" disabled={!rows.length} onClick={() => setConfirming(true)}>
+            <button
+              className="chip danger"
+              disabled={!rows.length}
+              onClick={() => setConfirming(true)}
+            >
               Delete selected
             </button>
           </div>
