@@ -1,4 +1,5 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
+import { todayKey } from '../lib/dates';
 import { rupees } from '../lib/format';
 import type { Colors, Quick, Store } from '../types';
 import { AddNew } from './AddNew';
@@ -50,6 +51,8 @@ export function AddSheet({ store, colors, setStore }: Props) {
   const [note, setNote] = useState('');
   const [saved, setSaved] = useState(false);
   const [editing, setEditing] = useState(false);
+  // Empty means today, worked out when saving so an open app never uses a stale date.
+  const [date, setDate] = useState('');
 
   const press = (key: string) =>
     setAmount((v) => (key === '⌫' ? v.slice(0, -1) : (v + key).replace(/^0+/, '').slice(0, 7)));
@@ -81,12 +84,13 @@ export function AddSheet({ store, colors, setStore }: Props) {
   const save = () => {
     setStore((s) => {
       const id = Math.max(0, ...s.items.map((x) => x.id)) + 1;
-      const d = new Date().toLocaleDateString('en-CA');
+      const d = date || todayKey();
       const spend = { id, a: Number(amount), n: note.trim() || 'Misc', c: category, d };
       return { ...s, items: [spend, ...s.items] };
     });
     setAmount('');
     setNote('');
+    setDate('');
     setCategory('food');
     setSaved(true);
     setTimeout(() => setSaved(false), 1400);
@@ -140,6 +144,18 @@ export function AddSheet({ store, colors, setStore }: Props) {
           value={note}
           onChange={(e) => setNote(e.target.value)}
         />
+        <label className="datefield">
+          <span>{date ? 'Date' : 'Date: today'}</span>
+          <input
+            type="date"
+            max={todayKey()}
+            value={date || todayKey()}
+            onChange={(e) => {
+              const next = e.target.value;
+              setDate(next >= todayKey() ? '' : next);
+            }}
+          />
+        </label>
         <div className="pad" id="pad">
           {KEYS.map((k) => (
             <button key={k} onClick={() => press(k)}>

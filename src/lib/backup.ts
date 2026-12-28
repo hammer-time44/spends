@@ -1,12 +1,34 @@
-import type { Store } from '../types';
+import type { Spend, Store } from '../types';
+import { todayKey } from './dates';
+import { saveFile } from './save';
 
-export function downloadBackup(store: Store) {
-  const file = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(file);
-  link.download = `spends-${new Date().toISOString().slice(0, 10)}.json`;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+const LAST_EXPORT = 'spends-last-export';
+const DAY = 86_400_000;
+
+export async function downloadBackup(store: Store) {
+  const saved = await saveFile(`spends-${todayKey()}.json`, JSON.stringify(store, null, 2));
+  if (!saved) return false;
+  try {
+    localStorage.setItem(LAST_EXPORT, todayKey());
+  } catch {
+    // The file was saved; only the reminder date is lost.
+  }
+  return true;
+}
+
+// Text for the Home reminder, or undefined when no backup is due.
+export function backupReminder(items: Spend[]) {
+  if (!items.length) return;
+  let last: string | null = null;
+  try {
+    last = localStorage.getItem(LAST_EXPORT);
+  } catch {
+    return;
+  }
+  const age = (key: string) => Math.round((Date.parse(todayKey()) - Date.parse(key)) / DAY);
+  if (last) return age(last) >= 30 ? `Last backup was ${age(last)} days ago.` : undefined;
+  const oldest = items.reduce((min, x) => (x.d < min ? x.d : min), items[0].d);
+  return age(oldest) >= 7 ? 'You have never backed up your spends.' : undefined;
 }
 
 function validDate(value: unknown) {

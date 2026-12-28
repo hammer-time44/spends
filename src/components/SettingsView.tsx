@@ -73,7 +73,7 @@ export function SettingsView({ store, onSave, onCalendar, onImport, onDeleteMont
         ) : (
           <>
             <div>
-              <button className="chip" onClick={() => downloadBackup(store)}>
+              <button className="chip" onClick={() => void downloadBackup(store)}>
                 Export JSON
               </button>
               <button className="chip" disabled={reading} onClick={() => input.current?.click()}>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { EditSpend } from './EditSpend';
 import { dayLabel, monthLabel, rupees } from '../lib/format';
 import { biggest, byCategory, monthKey, total } from '../lib/stats';
 import { tint } from '../lib/tint';
@@ -10,11 +11,13 @@ interface Props {
   month: string;
   onClearMonth: () => void;
   onDelete: (id: number) => void;
+  onEdit: (spend: Spend) => void;
 }
 
-export function SpendsView({ items, colors, month, onClearMonth, onDelete }: Props) {
+export function SpendsView({ items, colors, month, onClearMonth, onDelete, onEdit }: Props) {
   const [filter, setFilter] = useState('all');
   const [pending, setPending] = useState<Spend>();
+  const [editing, setEditing] = useState<Spend>();
   const categories = Object.keys(colors);
   const base = items.filter((x) => month === 'all' || monthKey(x) === month);
   const sum = total(base);
@@ -112,6 +115,11 @@ export function SpendsView({ items, colors, month, onClearMonth, onDelete }: Pro
                     <small>{x.c}</small>
                   </div>
                   <span className="amt">−{rupees(x.a)}</span>
+                  <button className="x" aria-label={`Edit ${x.n}`} onClick={() => setEditing(x)}>
+                    <svg viewBox="0 0 24 24">
+                      <path d="M4 20h4L19 9l-4-4L4 16z" />
+                    </svg>
+                  </button>
                   <button className="x" aria-label="Delete" onClick={() => setPending(x)}>
                     <svg viewBox="0 0 24 24">
                       <path d="M6 6l12 12M18 6 6 18" />
@@ -123,6 +131,15 @@ export function SpendsView({ items, colors, month, onClearMonth, onDelete }: Pro
           );
         })}
       </div>
+
+      {editing && (
+        <EditSpend
+          spend={editing}
+          colors={colors}
+          onSave={onEdit}
+          onClose={() => setEditing(undefined)}
+        />
+      )}
 
       {pending && (
         <div className="confirm" onClick={() => setPending(undefined)}>

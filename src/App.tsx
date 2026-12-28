@@ -6,6 +6,7 @@ import { Nav } from './components/Nav';
 import { SettingsView } from './components/SettingsView';
 import { SpendsView } from './components/SpendsView';
 import { useStore } from './hooks/useStore';
+import { downloadBackup } from './lib/backup';
 import { colorsFor } from './lib/categories';
 import { monthKey } from './lib/stats';
 import { saveStore } from './lib/storage';
@@ -70,7 +71,7 @@ export default function App() {
         style={{ paddingTop: 'max(20px, env(safe-area-inset-top, 0px))' }}
       >
         {tab === 'home' && (
-          <Home items={store.items} colors={colors} cap={cap} calendar={!!store.calendar} onSeeAll={() => setTab('spends')} />
+          <Home items={store.items} colors={colors} cap={cap} calendar={!!store.calendar} onSeeAll={() => setTab('spends')} onBackup={() => downloadBackup(store)} />
         )}
         {tab === 'spends' && (
           <div id="v-spends">
@@ -80,6 +81,9 @@ export default function App() {
               month={month}
               onClearMonth={() => setMonth('all')}
               onDelete={remove}
+              onEdit={(next) =>
+                setStore((s) => ({ ...s, items: s.items.map((x) => (x.id === next.id ? next : x)) }))
+              }
             />
           </div>
         )}

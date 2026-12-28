@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { backupReminder } from '../lib/backup';
 import { todayKey } from '../lib/dates';
 import { dayLabel, monthLabel, rupees } from '../lib/format';
 import { byCategory, total } from '../lib/stats';
@@ -13,6 +14,7 @@ interface Props {
   cap: number;
   calendar: boolean;
   onSeeAll: () => void;
+  onBackup: () => Promise<boolean>;
 }
 
 const RADIUS = 76;
@@ -22,7 +24,9 @@ const HEADS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const ringColor = (used: number) =>
   used >= 1 ? '#ff5d73' : used >= 0.75 ? '#ffb340' : 'var(--accent)';
 
-export function Home({ items, colors, cap, calendar, onSeeAll }: Props) {
+export function Home({ items, colors, cap, calendar, onSeeAll, onBackup }: Props) {
+  const [, setBackedUp] = useState(false);
+  const reminder = backupReminder(items);
   const today = todayKey();
   const [selected, setSelected] = useState(today);
   const thisMonth = today.slice(0, 7);
@@ -78,6 +82,15 @@ export function Home({ items, colors, cap, calendar, onSeeAll }: Props) {
           </button>
         </span>
       </header>
+
+      {reminder && (
+        <div className="reminder" role="status">
+          <span>{reminder}</span>
+          <button className="chip on" onClick={() => void onBackup().then(setBackedUp)}>
+            Export now
+          </button>
+        </div>
+      )}
 
       <section className="tile gauge">
         <div className="ringbox">
