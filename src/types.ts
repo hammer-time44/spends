@@ -23,7 +23,7 @@ export interface Recurring extends Quick {
   next: string;
   day: number;
 }
-export const themes = ['Blue', 'Purple', 'Green', 'AMOLED'] as const;
+export const themes = ['Blue', 'Purple', 'Green', 'AMOLED', 'AMOLED Blue'] as const;
 export interface Store {
   recurring?: Recurring[];
   theme?: (typeof themes)[number];

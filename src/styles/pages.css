@@ -11,12 +11,16 @@
 :root[data-theme='AMOLED'] {
   --accent: #fff;
   --grad: #eee;
+}
+:root[data-theme='AMOLED'],
+:root[data-theme='AMOLED Blue'] {
   --glass: #000;
   --glass-card: #000;
   --edge: #333;
   --hi: none;
 }
-[data-theme='AMOLED'] .aurora {
+[data-theme='AMOLED'] .aurora,
+[data-theme='AMOLED Blue'] .aurora {
   display: none;
 }
 [data-theme='Purple'] .aurora,
