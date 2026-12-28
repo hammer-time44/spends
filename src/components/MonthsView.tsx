@@ -1,4 +1,6 @@
-import { monthLabel, rupees } from '../lib/format';
+import { useState } from 'react';
+import { useMoney } from './Privacy';
+import { monthLabel } from '../lib/format';
 import { biggest, byCategory, monthKey, monthKeys, total } from '../lib/stats';
 import { tint } from '../lib/tint';
 import type { Colors, Spend } from '../types';
@@ -20,6 +22,8 @@ function Delta({ value, text }: { value: number; text: string }) {
 }
 
 export function MonthsView({ items, colors, cap, onPick }: Props) {
+  const rupees = useMoney();
+  const [category, setCategory] = useState('');
   const months = monthKeys(items).map((key) => {
     const rows = items.filter((x) => monthKey(x) === key);
     return { key, rows, sum: total(rows) };
@@ -27,19 +31,35 @@ export function MonthsView({ items, colors, cap, onPick }: Props) {
 
   return (
     <div>
-      <div className="tile mtot" style={{ marginBottom: 12, minHeight: 0 }}>
-        <span className="cap">Total per month</span>
-        <Bars
-          height={90}
-          bars={months.map((m) => ({
-            label: monthLabel(m.key),
-            title: monthLabel(m.key),
-            value: m.sum,
-            color: 'var(--accent)',
-          }))}
-        />
-      </div>
-
+      <h1>Insights</h1>
+      {!months.length && <div className="empty">Add your first spend to see trends here.</div>}
+      {!!months.length && (
+        <div className="tile mtot" style={{ marginBottom: 12, minHeight: 0 }}>
+          <div className="pair">
+            <strong>Monthly trend</strong>
+            <select
+              value={category}
+              aria-label="Trend category"
+              onChange={(e) => setCategory(e.target.value)}
+            >
+              <option value="">All categories</option>
+              {Object.keys(colors).map((k) => (
+                <option key={k}>{k}</option>
+              ))}
+            </select>
+          </div>
+          <Bars
+            height={145}
+            bars={months.slice(-6).map((m) => ({
+              label: monthLabel(m.key),
+              title: monthLabel(m.key),
+              value: category ? total(m.rows.filter((x) => x.c === category)) : m.sum,
+              color: colors[category] ?? 'var(--accent)',
+            }))}
+          />
+        </div>
+      )}
+      <h2>Monthly recaps</h2>
       <div className="mgrid">
         {months
           .map(({ key, rows, sum }, i) => {
@@ -53,34 +73,36 @@ export function MonthsView({ items, colors, cap, onPick }: Props) {
             const max = biggest(rows);
 
             return (
-              <button key={key} className="mc" onClick={() => onPick(key)}>
-                <div className="mh">
-                  <div>
-                    <h3>{monthLabel(key)}</h3>
-                    <div className="dl">
-                      {prev && diff === 0 && (
-                        <span className="delta">Same as {monthLabel(prev.key)}</span>
-                      )}
-                      {prev && diff !== 0 && (
-                        <Delta
-                          value={diff}
-                          text={`${rupees(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'} than ${monthLabel(prev.key)}`}
-                        />
-                      )}
-                      {overCap === 0 ? (
-                        <span className="delta">Exactly on the {rupees(cap)} cap</span>
-                      ) : (
-                        <Delta
-                          value={overCap}
-                          text={`${rupees(Math.abs(overCap))} ${overCap > 0 ? 'over' : 'under'} ${rupees(cap)} cap`}
-                        />
-                      )}
+              <details key={key} className="mc">
+                <summary>
+                  <div className="mh">
+                    <div>
+                      <h3>{monthLabel(key)}</h3>
+                      <div className="dl">
+                        {prev && diff === 0 && (
+                          <span className="delta">Same as {monthLabel(prev.key)}</span>
+                        )}
+                        {prev && diff !== 0 && (
+                          <Delta
+                            value={diff}
+                            text={`${rupees(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'} than ${monthLabel(prev.key)}`}
+                          />
+                        )}
+                        {overCap === 0 ? (
+                          <span className="delta">Exactly on the {rupees(cap)} cap</span>
+                        ) : (
+                          <Delta
+                            value={overCap}
+                            text={`${rupees(Math.abs(overCap))} ${overCap > 0 ? 'over' : 'under'} ${rupees(cap)} cap`}
+                          />
+                        )}
+                      </div>
                     </div>
+                    <span className="big" style={{ fontSize: 26 }}>
+                      {rupees(sum)}
+                    </span>
                   </div>
-                  <span className="big" style={{ fontSize: 26 }}>
-                    {rupees(sum)}
-                  </span>
-                </div>
+                </summary>
                 <div className="stack">
                   {used.map((c) => (
                     <i key={c} style={{ ...tint(colors[c]), width: `${(sums[c] / sum) * 100}%` }} />
@@ -103,7 +125,10 @@ export function MonthsView({ items, colors, cap, onPick }: Props) {
                   {rows.length} spends · avg {rupees(sum / rows.length)} · biggest {max.n}{' '}
                   {rupees(max.a)}
                 </span>
-              </button>
+                <button className="chip" onClick={() => onPick(key)}>
+                  View activity →
+                </button>
+              </details>
             );
           })
           .reverse()}

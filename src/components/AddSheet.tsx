@@ -1,3 +1,4 @@
+import { useMoney } from './Privacy';
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { todayKey } from '../lib/dates';
 import { monthLabel, rupees } from '../lib/format';
@@ -59,7 +60,11 @@ export function AddSheet({ store, colors, setStore }: Props) {
   // What the chosen category has left in the month of the chosen date, counting this amount.
   const month = (date || todayKey()).slice(0, 7);
   const spent = total(store.items.filter((x) => x.c === category && x.d.startsWith(month)));
-  const left = (store.limits?.[category] ?? 0) - spent - Number(amount);
+  const limit = store.limits?.[category] ?? 0;
+  const left = limit - spent - Number(amount);
+  const money = useMoney();
+  const warning = store.warnings !== false && left <= limit * 0.2;
+  const pinned = new Set((store.quick ?? DEFAULT_QUICK).map((x) => x.n));
 
   const press = (key: string) =>
     setAmount((v) => (key === '⌫' ? v.slice(0, -1) : (v + key).replace(/^0+/, '').slice(0, 7)));
@@ -74,7 +79,9 @@ export function AddSheet({ store, colors, setStore }: Props) {
     const n = value[0].toUpperCase() + value.slice(1);
     setStore((s) => {
       const quick = s.quick ?? DEFAULT_QUICK;
-      const removedQuick = (s.removedQuick ?? []).filter((x) => x.toLowerCase() !== n.toLowerCase());
+      const removedQuick = (s.removedQuick ?? []).filter(
+        (x) => x.toLowerCase() !== n.toLowerCase(),
+      );
       if (quick.some((x) => x.n.toLowerCase() === n.toLowerCase())) return s;
       return { ...s, removedQuick, quick: [...quick, { n, c: category, a: Number(amount) || 0 }] };
     });
@@ -114,38 +121,46 @@ export function AddSheet({ store, colors, setStore }: Props) {
           <span className="cap">Amount</span>
           <b id="disp">{rupees(Number(amount))}</b>
         </div>
-        <div className="freq" id="freq">
-          {frequent(store).map((x) => (
+        <div className="quick-group">
+          <span className="cap">Quick items</span>
+          <div className="freq" id="freq">
+            {frequent(store).map((x) => (
+              <button
+                key={x.n}
+                className={editing ? 'removing' : pinned.has(x.n) ? 'pinned' : ''}
+                aria-label={editing ? `Remove ${x.n}` : undefined}
+                onClick={() => (editing ? removeQuick(x.n) : pick(x))}
+              >
+                {x.n}
+                {editing && ' ×'}
+              </button>
+            ))}
+            {!editing && (
+              <AddNew placeholder="New item" label="Add item" maxLength={24} onAdd={addQuick} />
+            )}
             <button
-              key={x.n}
-              className={editing ? 'removing' : ''}
-              aria-label={editing ? `Remove ${x.n}` : undefined}
-              onClick={() => (editing ? removeQuick(x.n) : pick(x))}
+              className={`editq ${editing ? 'on' : ''}`}
+              onClick={() => setEditing((v) => !v)}
             >
-              {x.n}
-              {editing && ' ×'}
+              {editing ? 'Done' : 'Edit'}
             </button>
-          ))}
-          {!editing && (
-            <AddNew placeholder="New item" label="Add item" maxLength={24} onAdd={addQuick} />
-          )}
-          <button
-            className={`editq ${editing ? 'on' : ''}`}
-            onClick={() => setEditing((v) => !v)}
-          >
-            {editing ? 'Done' : 'Edit'}
-          </button>
+          </div>
         </div>
-        <Categories
-          store={store}
-          colors={colors}
-          selected={category}
-          onSelect={setCategory}
-          setStore={setStore}
-        />
+        <details className="category-picker" open>
+          <summary>Category · {category}</summary>
+          <Categories
+            store={store}
+            colors={colors}
+            selected={category}
+            onSelect={setCategory}
+            setStore={setStore}
+          />
+        </details>
         {!!store.limits?.[category] && (
-          <span className={`limitnote ${left < 0 ? 'over' : ''}`}>
-            {rupees(Math.abs(left))} {left < 0 ? 'over the' : 'left in the'} {category} limit for {monthLabel(month)}
+          <span className={`limitnote ${warning ? (left <= 0 ? 'over' : 'near') : ''}`}>
+            {warning && (left <= 0 ? '100% reached · ' : '80% reached · ')}
+            {money(Math.abs(left))} {left < 0 ? 'over the' : 'left in the'} {category} limit for{' '}
+            {monthLabel(month)}
           </span>
         )}
         <input

@@ -1,4 +1,5 @@
-import { dayLabel, rupees } from '../lib/format';
+import { useMoney } from './Privacy';
+import { dayLabel } from '../lib/format';
 import { tint } from '../lib/tint';
 import type { Colors, Spend } from '../types';
 
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export function Activity({ title, rows, colors, action, empty }: Props) {
+  const rupees = useMoney();
   return (
     <section className="activity">
       <div className="head">

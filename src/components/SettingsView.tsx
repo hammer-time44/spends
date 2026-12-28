@@ -1,3 +1,4 @@
+import { Preferences } from './Preferences';
 import { useRef, useState } from 'react';
 import { downloadBackup, parseBackup } from '../lib/backup';
 import { rupees } from '../lib/format';
@@ -8,6 +9,9 @@ import { Limits } from './Limits';
 import '../styles/settings.css';
 
 interface Props {
+  hidden: boolean;
+  toggle: () => void;
+  update: (fields: Partial<Store>) => void;
   store: Store & { cap: number };
   colors: Colors;
   onSave: (cap: number) => void;
@@ -19,6 +23,9 @@ interface Props {
 }
 
 export function SettingsView({
+  hidden,
+  toggle,
+  update,
   store,
   colors,
   onSave,
@@ -39,8 +46,14 @@ export function SettingsView({
         )}
       </header>
       <div className="tile">
-        <MonthlyCap key={store.cap} cap={store.cap} onSave={onSave} />
-        <Limits colors={colors} limits={store.limits ?? {}} onChange={onLimitChange} />
+        {hidden ? (
+          <section>
+            <strong>Monthly cap · ••••</strong>
+          </section>
+        ) : (
+          <MonthlyCap key={store.cap} cap={store.cap} onSave={onSave} />
+        )}
+        {!hidden && <Limits colors={colors} limits={store.limits ?? {}} onChange={onLimitChange} />}
         <button
           role="switch"
           aria-checked={!!store.calendar}
@@ -50,11 +63,12 @@ export function SettingsView({
           <i />
         </button>
       </div>
+      <Preferences {...{ hidden, toggle, update, store, colors }} />
       <h2>Your data</h2>
       <div className="tile">
-        <ExportNotes items={store.items} />
+        {!hidden && <ExportNotes items={store.items} />}
         <Backup store={store} onImport={onImport} />
-        <DeleteMonth items={store.items} onDelete={onDeleteMonth} />
+        {!hidden && <DeleteMonth items={store.items} onDelete={onDeleteMonth} />}
       </div>
     </main>
   );

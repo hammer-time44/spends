@@ -1,3 +1,4 @@
+import { themes } from '../types';
 import type { Spend, Store } from '../types';
 import { todayKey } from './dates';
 import { saveFile } from './save';
@@ -46,6 +47,20 @@ export function parseBackup(text: string): Store {
   const ids = new Set<number>();
   if (
     !Array.isArray(data?.items) ||
+    (data.daily !== undefined && !amount(data.daily)) ||
+    (data.recurring !== undefined &&
+      (!Array.isArray(data.recurring) ||
+        !data.recurring.every(
+          (r) =>
+            label(r?.n) &&
+            label(r.c) &&
+            amount(r.a) &&
+            validDate(r.next) &&
+            r.next >= '1900-01-01' &&
+            Number.isInteger(r.day) &&
+            r.day >= 1 &&
+            r.day <= 31,
+        ))) ||
     (data.cap !== undefined && !amount(data.cap)) ||
     (data.cats !== undefined &&
       (!Array.isArray(data.cats) ||
@@ -83,5 +98,18 @@ export function parseBackup(text: string): Store {
   const catOrder = Array.isArray(data.catOrder)
     ? data.catOrder.filter((x: unknown) => typeof x === 'string')
     : undefined;
-  return { items, cap, cats, catOrder, quick, calendar, removedQuick, limits };
+  return {
+    recurring: data.recurring,
+    daily: data.daily,
+    theme: data.theme && themes.includes(data.theme) ? data.theme : undefined,
+    warnings: data.warnings !== false,
+    items,
+    cap,
+    cats,
+    catOrder,
+    quick,
+    calendar,
+    removedQuick,
+    limits,
+  };
 }

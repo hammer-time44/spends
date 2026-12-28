@@ -1,3 +1,4 @@
+import { Privacy } from './components/Privacy';
 import { useEffect, useState } from 'react';
 import { AddSheet } from './components/AddSheet';
 import { Home } from './components/Home';
@@ -25,6 +26,24 @@ const initialTab = (): Tab => TABS.find((t) => `#${t}` === location.hash) ?? 'ad
 
 export default function App() {
   const [store, setStore] = useStore();
+  const [hidden, setHidden] = useState(() => {
+    try {
+      return localStorage.getItem('spends-private') === 'yes';
+    } catch {
+      return false;
+    }
+  });
+  const toggle = () => {
+    setHidden(!hidden);
+    try {
+      localStorage.setItem('spends-private', hidden ? 'no' : 'yes');
+    } catch {
+      // The toggle still works for this session when storage is unavailable.
+    }
+  };
+  useEffect(() => {
+    document.documentElement.dataset.theme = store.theme ?? 'Blue';
+  }, [store.theme]);
   const [tab, setTab] = useState(initialTab);
   const [month, setMonth] = useState('all');
   const [installPrompt, setInstallPrompt] = useState<InstallPrompt>();
@@ -89,7 +108,7 @@ export default function App() {
   };
 
   return (
-    <>
+    <Privacy.Provider value={hidden}>
       <div
         className="wrap"
         id="app"
@@ -97,6 +116,10 @@ export default function App() {
       >
         {tab === 'home' && (
           <Home
+            hidden={hidden}
+            toggle={toggle}
+            daily={store.daily}
+            warnings={store.warnings !== false}
             limits={store.limits ?? {}}
             items={store.items}
             colors={colors}
@@ -130,6 +153,9 @@ export default function App() {
         )}
         {tab === 'settings' && (
           <SettingsView
+            hidden={hidden}
+            toggle={toggle}
+            update={(fields) => setStore((s) => ({ ...s, ...fields }))}
             store={{ ...store, cap }}
             colors={colors}
             onSave={(next) => setStore((s) => ({ ...s, cap: next }))}
@@ -163,7 +189,7 @@ export default function App() {
       {deleted && (
         <div className="undo" role="status">
           <span>
-            Deleted {deleted.n} · {rupees(deleted.a)}
+            Deleted {deleted.n} · {hidden ? '••••' : rupees(deleted.a)}
           </span>
           <button className="chip on" onClick={undo}>
             Undo
@@ -174,6 +200,6 @@ export default function App() {
       <Nav tab={tab} onChange={setTab} />
 
       {tab === 'add' && <AddSheet store={store} colors={colors} setStore={setStore} />}
-    </>
+    </Privacy.Provider>
   );
 }

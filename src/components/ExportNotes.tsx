@@ -1,3 +1,5 @@
+import { monthKeys } from '../lib/stats';
+import { monthLabel } from '../lib/format';
 import { useRef, useState } from 'react';
 import { todayKey } from '../lib/dates';
 import { formatNotes } from '../lib/formatNotes';
@@ -23,7 +25,15 @@ export function ExportNotes({ items }: { items: Spend[] }) {
 function NotesPreview({ items }: { items: Spend[] }) {
   const preview = useRef<HTMLTextAreaElement>(null);
   const [message, setMessage] = useState('');
-  const text = formatNotes(items);
+  const [range, setRange] = useState('all');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const rows = items.filter(
+    (x) =>
+      range === 'all' ||
+      (range === 'custom' ? (!from || x.d >= from) && (!to || x.d <= to) : x.d.startsWith(range)),
+  );
+  const text = formatNotes(rows);
 
   async function copy() {
     try {
@@ -48,34 +58,82 @@ function NotesPreview({ items }: { items: Spend[] }) {
 
   return (
     <>
+      <select
+        value={range}
+        aria-label="Export period"
+        onChange={(e) => {
+          setRange(e.target.value);
+          setMessage('');
+        }}
+      >
+        <option value="all">All dates</option>
+        {monthKeys(items)
+          .reverse()
+          .map((m) => (
+            <option key={m} value={m}>
+              {monthLabel(m)}
+            </option>
+          ))}
+        <option value="custom">Custom dates</option>
+      </select>
+      {range === 'custom' && (
+        <div className="setting-actions">
+          <label>
+            From
+            <input
+              type="date"
+              value={from}
+              onChange={(e) => {
+                setFrom(e.target.value);
+                setMessage('');
+              }}
+            />
+          </label>
+          <label>
+            To
+            <input
+              type="date"
+              value={to}
+              onChange={(e) => {
+                setTo(e.target.value);
+                setMessage('');
+              }}
+            />
+          </label>
+        </div>
+      )}
       <span className="sub">
-        {items.length} {items.length === 1 ? 'spend' : 'spends'} · All dates · One spend per line
+        {rows.length} {rows.length === 1 ? 'spend' : 'spends'} · One spend per line
       </span>
-      <textarea
-        ref={preview}
-        aria-label="Notes preview"
-        readOnly
-        rows={Math.min(5, items.length)}
-        value={text}
-      />
-      <div className="setting-actions">
-        <button className="chip on" onClick={copy}>
-          Copy
-        </button>
-        {typeof navigator.share === 'function' && (
-          <button className="chip" onClick={share}>
-            Share
-          </button>
-        )}
-        <button
-          className="chip"
-          onClick={() =>
-            void saveFile(`spends-${todayKey()}.txt`, text, 'text/plain;charset=utf-8')
-          }
-        >
-          Save .txt
-        </button>
-      </div>
+      {text && (
+        <>
+          <textarea
+            ref={preview}
+            aria-label="Notes preview"
+            readOnly
+            rows={Math.min(5, rows.length)}
+            value={text}
+          />
+          <div className="setting-actions">
+            <button className="chip on" onClick={copy}>
+              Copy
+            </button>
+            {typeof navigator.share === 'function' && (
+              <button className="chip" onClick={share}>
+                Share
+              </button>
+            )}
+            <button
+              className="chip"
+              onClick={() =>
+                void saveFile(`spends-${todayKey()}.txt`, text, 'text/plain;charset=utf-8')
+              }
+            >
+              Save .txt
+            </button>
+          </div>
+        </>
+      )}
       {message && <span role="status">{message}</span>}
     </>
   );

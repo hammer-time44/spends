@@ -1,7 +1,8 @@
+import { Eye, useMoney } from './Privacy';
 import { useState } from 'react';
 import { backupReminder } from '../lib/backup';
 import { todayKey } from '../lib/dates';
-import { dayLabel, monthLabel, rupees } from '../lib/format';
+import { dayLabel, monthLabel } from '../lib/format';
 import { byCategory, total } from '../lib/stats';
 import { tint } from '../lib/tint';
 import type { Colors, Spend } from '../types';
@@ -9,6 +10,10 @@ import { Activity } from './Activity';
 import { WeekBars } from './WeekBars';
 
 interface Props {
+  hidden: boolean;
+  toggle: () => void;
+  daily?: number;
+  warnings: boolean;
   items: Spend[];
   colors: Colors;
   cap: number;
@@ -25,7 +30,20 @@ const HEADS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const ringColor = (used: number) =>
   used >= 1 ? '#ff5d73' : used >= 0.75 ? '#ffb340' : 'var(--accent)';
 
-export function Home({ items, colors, cap, calendar, limits, onSeeAll, onBackup }: Props) {
+export function Home({
+  hidden,
+  toggle,
+  daily,
+  warnings,
+  items,
+  colors,
+  cap,
+  calendar,
+  limits,
+  onSeeAll,
+  onBackup,
+}: Props) {
+  const rupees = useMoney();
   const [, setBackedUp] = useState(false);
   const reminder = backupReminder(items);
   const today = todayKey();
@@ -50,7 +68,6 @@ export function Home({ items, colors, cap, calendar, limits, onSeeAll, onBackup 
   const spent = total(monthItems);
   const left = cap - spent;
   const used = spent / cap;
-  const perDay = daysLeft ? Math.max(0, left) / daysLeft : 0;
 
   const keys = Array.from(
     { length: dayCount },
@@ -64,15 +81,21 @@ export function Home({ items, colors, cap, calendar, limits, onSeeAll, onBackup 
     .filter((k) => cats[k] > 0)
     .sort((a, b) => cats[b] - cats[a]);
 
+  const alerted = Object.keys(colors).filter(
+    (k) => warnings && limits[k] && cats[k] >= limits[k] * 0.8,
+  );
+  const todaySpent = total(items.filter((x) => x.d === today));
+  const allowance = daily ?? Math.max(0, Math.floor((left + todaySpent) / (daysLeft || 1)));
+  const remaining = allowance - todaySpent;
   const dayRows = items.filter((x) => x.d === selected);
   const recent = [...items].sort((a, b) => b.id - a.id).slice(0, 5);
 
   return (
     <div className="home">
       <header className="brand">
-        
         <img className="logo" src="icons/spend-logo.svg" alt="" width="36" height="36" />
         <b>Spends</b>
+        <Eye {...{ hidden, toggle }} />
         <span className="monthnav">
           <button aria-label="Previous month" onClick={() => shift(-1)}>
             ‹
@@ -117,8 +140,8 @@ export function Home({ items, colors, cap, calendar, limits, onSeeAll, onBackup 
         </div>
         <div className="facts">
           <div>
-            <span className="cap">Safe per day</span>
-            <b>{rupees(perDay)}</b>
+            <span className="cap">Daily average</span>
+            <b>{rupees(spent / (isCurrent ? Number(today.slice(8)) : dayCount))}</b>
           </div>
           <div>
             <span className="cap">Days left</span>
@@ -131,6 +154,24 @@ export function Home({ items, colors, cap, calendar, limits, onSeeAll, onBackup 
         </div>
       </section>
 
+      {isCurrent && (
+        <section className="tile daily-card">
+          <div className="pair">
+            <strong>{remaining < 0 ? 'Over today’s limit' : 'Left today'}</strong>
+            <b className={remaining < 0 ? 'over' : ''}>{rupees(Math.abs(remaining))}</b>
+          </div>
+          <progress aria-label="Daily limit used" max={Math.max(1, allowance)} value={todaySpent} />
+          <span className="sub">
+            {rupees(todaySpent)} spent of {rupees(allowance)} ·{' '}
+            {daily ? 'Daily limit' : 'Based on your remaining budget'}
+          </span>
+        </section>
+      )}
+      {alerted.map((k) => (
+        <div role="status" className={'notice ' + (cats[k] >= limits[k] ? 'over' : 'near')} key={k}>
+          {k} · {Math.floor((cats[k] / limits[k]) * 100)}% of monthly limit used
+        </div>
+      ))}
       <WeekBars items={items} selected={selected} onSelect={setSelected} />
 
       <Activity
@@ -141,8 +182,8 @@ export function Home({ items, colors, cap, calendar, limits, onSeeAll, onBackup 
       />
 
       {Object.keys(limits).some((k) => k in colors) && (
-        <section className="tile limits">
-          <span className="cap">Category limits</span>
+        <details className="glass fold">
+          <summary>Category limits</summary>
           {Object.keys(colors)
             .filter((k) => limits[k])
             .map((k) => {
@@ -151,7 +192,7 @@ export function Home({ items, colors, cap, calendar, limits, onSeeAll, onBackup 
               return (
                 <div
                   key={k}
-                  className={`limitbar ${share > 1 ? 'over' : share >= 0.75 ? 'near' : ''}`}
+                  className={`limitbar ${share >= 1 ? 'over' : share >= 0.8 ? 'near' : ''}`}
                 >
                   <div>
                     <span>{k}</span>
@@ -163,7 +204,7 @@ export function Home({ items, colors, cap, calendar, limits, onSeeAll, onBackup 
                 </div>
               );
             })}
-        </section>
+        </details>
       )}
 
       <section className="tile split">
@@ -196,8 +237,9 @@ export function Home({ items, colors, cap, calendar, limits, onSeeAll, onBackup 
       />
 
       {calendar && (
-        <section className="tile calendar">
-          <span className="cap">Tap a day</span>
+        <details className="glass fold" open>
+          <summary>Spending calendar</summary>
+          <span className="sub">Darker days cost less. Tap a day for its total.</span>
           <div className="grid">
             {HEADS.map((h, i) => (
               <em key={i}>{h}</em>
@@ -222,9 +264,8 @@ export function Home({ items, colors, cap, calendar, limits, onSeeAll, onBackup 
             <span>{selected === today ? 'Today' : dayLabel(selected)}</span>
             <b>{rupees(total(dayRows))}</b>
           </div>
-        </section>
+        </details>
       )}
-
     </div>
   );
 }

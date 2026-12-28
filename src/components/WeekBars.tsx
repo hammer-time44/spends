@@ -1,6 +1,7 @@
+import { useMoney } from './Privacy';
 import { useRef, useState } from 'react';
 import { addDays, dayNumber, todayKey, weekdayLetter } from '../lib/dates';
-import { dayLabel, rupees } from '../lib/format';
+import { dayLabel } from '../lib/format';
 import { total } from '../lib/stats';
 import type { Spend } from '../types';
 
@@ -13,6 +14,7 @@ interface Props {
 const SWIPE = 40;
 
 export function WeekBars({ items, selected, onSelect }: Props) {
+  const rupees = useMoney();
   const today = todayKey();
   const [weeksBack, setWeeksBack] = useState(0);
   const startX = useRef<number | null>(null);

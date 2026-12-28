@@ -1,0 +1,374 @@
+:root[data-theme='Purple'] {
+  --accent: #c4a2ff;
+  --grad: linear-gradient(#d8bdff, #a378f8);
+  --on-grad: #210943;
+}
+:root[data-theme='Green'] {
+  --accent: #54e4b0;
+  --grad: linear-gradient(#87f5c6, #2ab789);
+  --on-grad: #06291d;
+}
+:root[data-theme='AMOLED'] {
+  --accent: #fff;
+  --grad: #eee;
+  --glass: #000;
+  --glass-card: #000;
+  --edge: #333;
+  --hi: none;
+}
+[data-theme='AMOLED'] .aurora {
+  display: none;
+}
+[data-theme='Purple'] .aurora,
+[data-theme='Green'] .aurora {
+  background: radial-gradient(
+    ellipse at top left,
+    color-mix(in srgb, var(--accent) 20%, transparent),
+    transparent 68%
+  );
+}
+.nav button.tab.on,
+.freq button.pinned,
+.notice {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.nav button.tab.on,
+.activity .head button,
+.saved,
+.cell.now {
+  color: var(--accent);
+}
+.ringval,
+.ring .val {
+  stroke: var(--accent);
+}
+.plot .bar i {
+  background: color-mix(in srgb, var(--accent) 46%, transparent);
+}
+.home,
+#v-spends,
+#v-months {
+  max-width: 600px;
+  margin: auto;
+}
+#v-spends h1,
+#v-months h1 {
+  margin: 8px 0 20px;
+}
+#v-months h2 {
+  font-size: 19px;
+  margin-top: 24px;
+}
+.pair,
+.eye,
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.eye {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--field);
+  justify-content: center;
+  color: var(--muted);
+}
+.eye svg {
+  width: 20px;
+  height: 20px;
+}
+.brand,
+.monthnav,
+.pair,
+.mh,
+.limitbar div,
+.weekfoot {
+  flex-wrap: wrap;
+}
+.brand {
+  gap: 6px;
+}
+.monthpill {
+  font-size: 12px;
+  padding: 6px 8px;
+}
+.monthnav {
+  gap: 3px;
+}
+.home .ringbox {
+  width: 158px;
+  height: 158px;
+}
+.ringtext b {
+  font-size: clamp(19px, 6vw, 26px);
+  max-width: 135px;
+  overflow-wrap: anywhere;
+}
+.home .gauge {
+  gap: 12px;
+}
+.facts b {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.daily-card {
+  min-height: 0;
+  margin-bottom: 12px;
+}
+.daily-card progress {
+  width: 100%;
+  accent-color: var(--accent);
+  height: 8px;
+}
+.notice {
+  margin-bottom: 12px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  font-weight: 600;
+}
+.notice::first-letter {
+  text-transform: uppercase;
+}
+.fold,
+.activity {
+  padding: 0 18px;
+  border-radius: 26px;
+  margin: 14px 0;
+}
+.fold summary,
+.category-picker summary,
+.mc summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 16px 0;
+}
+.fold[open] {
+  padding-bottom: 16px;
+}
+.fold .limitbar + .limitbar {
+  margin-top: 14px;
+}
+.activity {
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  padding-block: 14px;
+}
+.activity .item:last-child {
+  border: 0;
+  padding-bottom: 0;
+}
+.activity h2 {
+  font-size: 17px;
+}
+.activity .empty {
+  padding: 16px 0;
+}
+.plot {
+  height: 154px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.plot em {
+  max-width: 100%;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+.plot button {
+  min-width: 0;
+}
+.cell {
+  background: color-mix(in srgb, var(--accent) calc(var(--heat) * 64%), var(--field));
+}
+.cell.on {
+  color: var(--on-grad);
+  background: var(--accent);
+  box-shadow: none;
+}
+.settings select,
+#v-months select {
+  background: #191d28;
+  color: var(--ink);
+  font: inherit;
+  padding: 10px;
+  border-radius: 14px;
+  max-width: 100%;
+  border: 1px solid var(--edge);
+}
+.settings .daily {
+  width: 128px;
+}
+.settings form.schedule {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+}
+.schedule .chip {
+  justify-content: center;
+}
+.settings input[type='date'] {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+}
+.settings .cap-summary {
+  overflow-wrap: anywhere;
+}
+.disp {
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 16px;
+}
+.disp b {
+  font-size: clamp(38px, 11vw, 54px);
+}
+.quick-group,
+.category-picker {
+  padding: 10px 14px 0;
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+  margin-bottom: 10px;
+}
+.freq {
+  padding-top: 8px;
+}
+.category-picker {
+  padding-top: 0;
+}
+.category-picker summary {
+  padding: 12px 0;
+  text-transform: capitalize;
+}
+.category-picker .cats {
+  padding-top: 0;
+}
+.catstatus:empty {
+  display: none;
+}
+.pad button {
+  height: clamp(44px, 6.6dvh, 60px);
+  font-size: 23px;
+  border-radius: 18px;
+  border-color: transparent;
+}
+.pad button:last-child {
+  color: var(--accent);
+}
+#v-spends .sticky {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  width: 100%;
+  z-index: 2;
+  background: color-mix(in srgb, var(--bg) 80%, var(--field));
+}
+#v-spends .chips {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: 4px;
+  margin-bottom: 0;
+}
+#v-spends .chip {
+  flex: none;
+}
+#v-spends .row {
+  touch-action: pan-y;
+  gap: 8px;
+  padding: 12px 6px;
+  margin: 0;
+  background: none;
+  box-shadow: none;
+  border: 0;
+  border-top: 1px solid var(--edge-soft);
+  border-radius: 0;
+}
+#v-spends .x {
+  flex: none;
+}
+#v-spends .gh {
+  padding-inline: 6px;
+  color: var(--accent);
+}
+#v-spends .stats {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+#v-spends .stats .tile {
+  min-height: 0;
+  border: 0;
+  box-shadow: none;
+  padding: 12px;
+  border-radius: 16px;
+}
+#v-spends .big {
+  font-size: 24px;
+}
+#v-months .mgrid {
+  grid-template-columns: minmax(0, 1fr);
+}
+#v-months .mc {
+  display: block;
+  padding: 0 18px;
+}
+.mc summary {
+  list-style: none;
+}
+.mc summary::after {
+  content: 'Show breakdown  ↓';
+  display: block;
+  margin-top: 12px;
+  color: var(--accent);
+  font-size: 13px;
+}
+.mc[open] summary::after {
+  content: 'Hide breakdown  ↑';
+}
+.mc[open] > *:not(summary) {
+  display: block;
+  margin-bottom: 14px;
+  overflow-wrap: anywhere;
+}
+.mc[open] > .stack {
+  display: flex;
+}
+.mc[open] > .chip {
+  display: inline-flex;
+}
+.mc .cl {
+  padding: 6px 0;
+  overflow-wrap: anywhere;
+}
+#v-months .bars {
+  overflow-x: auto;
+  gap: 8px;
+}
+#v-months .bars div {
+  min-width: 48px;
+  flex: 1 0 auto;
+}
+#v-months .bars small {
+  font-size: 11px;
+}
+#v-months .bars i {
+  flex: none;
+  min-height: 0;
+}
+#v-months .bars span {
+  font-size: 11px;
+}
+@media (max-width: 370px) {
+  .brand .monthnav {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .row .amt {
+    font-size: 13px;
+  }
+  .row .nm {
+    min-width: 32px;
+  }
+  .row {
+    flex-wrap: wrap;
+  }
+}

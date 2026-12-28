@@ -19,7 +19,16 @@ export interface Quick {
   a: number;
 }
 
+export interface Recurring extends Quick {
+  next: string;
+  day: number;
+}
+export const themes = ['Blue', 'Purple', 'Green', 'AMOLED'] as const;
 export interface Store {
+  recurring?: Recurring[];
+  theme?: (typeof themes)[number];
+  daily?: number;
+  warnings?: boolean;
   items: Spend[];
   cap?: number;
   calendar?: boolean;

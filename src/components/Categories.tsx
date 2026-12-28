@@ -1,4 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from 'react';
 import { isBuiltIn, PALETTE } from '../lib/categories';
 import { tint } from '../lib/tint';
 import type { Colors, Store } from '../types';
@@ -29,9 +36,19 @@ export function Categories({ store, colors, selected, onSelect, setStore }: Prop
   const keys = Object.keys(colors);
   const [holding, setHolding] = useState('');
   const [message, setMessage] = useState('');
-  const grab = useRef<{ key: string; x: number; y: number; px: number; py: number; left: number; top: number; scroll: number }>(undefined);
+  const grab = useRef<{
+    key: string;
+    x: number;
+    y: number;
+    px: number;
+    py: number;
+    left: number;
+    top: number;
+    scroll: number;
+  }>(undefined);
   const spots = useRef<Record<string, [number, number]>>({});
-  const chip = (key: string) => row.current?.querySelector<HTMLElement>(`[data-cat="${CSS.escape(key)}"]`);
+  const chip = (key: string) =>
+    row.current?.querySelector<HTMLElement>(`[data-cat="${CSS.escape(key)}"]`);
 
   // Keeps the lifted category under the finger, even after it changes place.
   function follow() {
@@ -100,8 +117,14 @@ export function Categories({ store, colors, selected, onSelect, setStore }: Prop
     let last = key;
     const el = e.currentTarget as HTMLElement;
     grab.current = {
-      key, x: clientX, y: clientY, px: clientX, py: clientY,
-      left: el.offsetLeft, top: el.offsetTop, scroll: row.current!.scrollLeft,
+      key,
+      x: clientX,
+      y: clientY,
+      px: clientX,
+      py: clientY,
+      left: el.offsetLeft,
+      top: el.offsetTop,
+      scroll: row.current!.scrollLeft,
     };
     setHolding(key);
     setMessage('');
@@ -189,6 +212,7 @@ export function Categories({ store, colors, selected, onSelect, setStore }: Prop
       ...s,
       items: s.items.map(swap),
       quick: s.quick?.map(swap),
+      recurring: s.recurring?.map(swap),
       cats: (s.cats ?? []).flatMap((x) => (x.k !== old ? [x] : keep ? [{ ...x, k: next }] : [])),
       limits: Object.fromEntries(
         Object.entries(s.limits ?? {}).flatMap(([k, v]) =>
@@ -233,7 +257,7 @@ export function Categories({ store, colors, selected, onSelect, setStore }: Prop
             close();
           }}
         >
-          {editing ? 'Done' : 'Edit'}
+          {editing ? 'Done' : 'Manage'}
         </button>
       </div>
 
