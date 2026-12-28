@@ -772,7 +772,7 @@ button:focus:not(:focus-visible) {
 .catedit input{flex:1;min-width:0;height:38px;border-radius:999px;border:1px solid var(--accent);background:var(--field);color:var(--ink);padding:0 14px;font:inherit;outline:0}
 
 button{transition:transform .12s ease,filter .12s ease}
-button:not(:disabled):active{transform:scale(.93);filter:brightness(1.35)}
+button:not(:disabled):active{transform:scale(.98);filter:brightness(1.15)}
 .cats{position:relative;padding:8px 4px}
 .cats button.holding{animation:holding .35s ease forwards;border-color:var(--accent)}
 @keyframes holding{to{transform:scale(.86);background:rgba(96, 165, 250,.3)}}
@@ -795,7 +795,7 @@ button:not(:disabled):active{transform:scale(.93);filter:brightness(1.35)}
 .datepick{margin:8px 0}
 .datebtn{display:flex;justify-content:space-between;align-items:center;width:100%;height:40px;padding:0 14px;border-radius:14px;border:1px solid var(--edge-soft);background:var(--field);color:var(--muted);font:inherit;cursor:pointer}
 .datebtn b{color:var(--ink)}
-.cal{margin-top:6px;padding:10px;border-radius:18px;border:1px solid var(--edge-soft);background:var(--field);color:var(--ink);transform-origin:top center;animation:grow .22s cubic-bezier(.2,.9,.3,1.3);scroll-margin-bottom:100px}
+.cal{margin-top:6px;padding:10px;border-radius:18px;border:1px solid var(--edge-soft);background:var(--field);color:var(--ink);animation:reveal .55s ease-out;scroll-margin-bottom:100px}
 .calhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
 .calgrid em{font-style:normal;font-size:12px;color:var(--muted)}
@@ -803,13 +803,14 @@ button:not(:disabled):active{transform:scale(.93);filter:brightness(1.35)}
 .cal button.now{box-shadow:inset 0 0 0 1px var(--accent)}
 .cal button.on{background:var(--grad);color:var(--on-grad);font-weight:700}
 .cal button:disabled{opacity:.25;cursor:default}
-@keyframes grow{from{opacity:0;transform:scale(.85)}}
+@keyframes reveal{from{opacity:0;clip-path:inset(0 0 100% 0)}to{opacity:1;clip-path:inset(0)}}
+@keyframes fade{from{opacity:0}}
 
-.x.del{display:flex;justify-content:center;align-items:center;flex:none;overflow:hidden;padding:0;transition:width .28s cubic-bezier(.2,.9,.3,1.5),height .28s cubic-bezier(.2,.9,.3,1.5),background .2s}
+.x.del{display:flex;justify-content:center;align-items:center;flex:none;overflow:hidden;padding:0;transition:width .3s ease-out,height .3s ease-out,background .2s}
 .x.del span{display:none;font:700 14px/1 inherit;font-family:inherit}
 .x.del.sure{width:76px;height:38px;border-radius:19px;background:#ff5d73;border-color:#ff5d73;color:#fff}
 .x.del.sure svg{display:none}
-.x.del.sure span{display:block;animation:grow .25s}
+.x.del.sure span{display:block;animation:fade .3s}
 .row.going{pointer-events:none;animation:go .3s ease-in forwards}
-@keyframes go{to{opacity:0;transform:translateX(-60%) scale(.8)}}
+@keyframes go{to{opacity:0;transform:translateX(-40%)}}
 .confirm .editform > .datepick{display:block;flex:none;margin:0}

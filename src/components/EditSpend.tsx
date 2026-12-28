@@ -38,7 +38,6 @@ export function EditSpend({ spend, colors, onSave, onClose }: Props) {
         <label>
           Amount (₹)
           <input
-            autoFocus
             inputMode="numeric"
             value={amount}
             onChange={(e) => setAmount(e.target.value.replace(/\D/g, '').slice(0, 7))}

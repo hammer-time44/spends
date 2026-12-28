@@ -43,7 +43,7 @@ export function DateField({ value, onChange }: Props) {
         </b>
       </button>
       {open && (
-        <div className="cal" ref={(el) => el?.scrollIntoView({ block: 'nearest' })}>
+        <div className="cal" ref={(el) => el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })}>
           <div className="calhead">
             <button type="button" aria-label="Previous month" onClick={() => shift(-1)}>
               ‹
