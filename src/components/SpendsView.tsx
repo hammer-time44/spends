@@ -118,7 +118,7 @@ export function SpendsView({ items, colors, month, onClearMonth, onDelete, onEdi
       </div>
 
       <p className="sub">
-        {list.length} results · {rupees(total(list))} · Swipe right to edit or left to delete
+        {list.length} results · {rupees(total(list))}
       </p>
       <div className="tray">
         {!list.length && <div className="empty">Nothing here yet.</div>}

@@ -24,9 +24,7 @@ export function Limits({ colors, limits, onChange }: Props) {
       />
       {open && (
         <div className="category-limits">
-          <span className="sub">
-            Limits in ₹ save automatically. Clear a field to remove its limit.
-          </span>
+          <span className="sub">Autosaved in ₹. Clear to remove.</span>
           {categories.map((key) => (
             <label key={key}>
               <i className="dot" style={tint(colors[key])} />

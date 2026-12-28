@@ -1,8 +1,8 @@
-import { Eye, useMoney } from './Privacy';
+import { useMoney } from './Privacy';
 import { useState } from 'react';
 import { backupReminder } from '../lib/backup';
 import { todayKey } from '../lib/dates';
-import { dayLabel, monthLabel } from '../lib/format';
+import { dayLabel, shortMonthYear } from '../lib/format';
 import { byCategory, total } from '../lib/stats';
 import { tint } from '../lib/tint';
 import type { Colors, Spend } from '../types';
@@ -10,8 +10,6 @@ import { Activity } from './Activity';
 import { WeekBars } from './WeekBars';
 
 interface Props {
-  hidden: boolean;
-  toggle: () => void;
   daily?: number;
   warnings: boolean;
   items: Spend[];
@@ -31,8 +29,6 @@ const ringColor = (used: number) =>
   used >= 1 ? '#ff5d73' : used >= 0.75 ? '#ffb340' : 'var(--accent)';
 
 export function Home({
-  hidden,
-  toggle,
   daily,
   warnings,
   items,
@@ -95,12 +91,11 @@ export function Home({
       <header className="brand">
         <img className="logo" src="icons/spend-logo.svg" alt="" width="36" height="36" />
         <b>Spends</b>
-        <Eye {...{ hidden, toggle }} />
         <span className="monthnav">
           <button aria-label="Previous month" onClick={() => shift(-1)}>
             ‹
           </button>
-          <span className="monthpill">{monthLabel(month)}</span>
+          <span className="monthpill">{shortMonthYear(month)}</span>
           <button aria-label="Next month" disabled={isCurrent} onClick={() => shift(1)}>
             ›
           </button>
@@ -133,8 +128,10 @@ export function Home({
             />
           </svg>
           <div className="ringtext">
-            <span className="cap">{left >= 0 ? 'Left to spend' : 'Over the cap'}</span>
-            <b>{rupees(Math.abs(left))}</b>
+            {left >= 0 && <span className="cap">Left to spend</span>}
+            <b aria-label={left < 0 ? rupees(-left) + ' over budget' : undefined}>
+              {rupees(Math.abs(left))}
+            </b>
             <span className="sub">of {rupees(cap)}</span>
           </div>
         </div>
@@ -234,7 +231,6 @@ export function Home({
       {calendar && (
         <details className="glass fold" open>
           <summary>Spending calendar</summary>
-          <span className="sub">Darker days cost less. Tap a day for its total.</span>
           <div className="grid">
             {HEADS.map((h, i) => (
               <em key={i}>{h}</em>

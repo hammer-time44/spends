@@ -173,3 +173,14 @@
 .settings [aria-checked='true'] i::before {
   transform: translateX(20px);
 }
+.settings .guide p {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.settings .guide strong {
+  color: var(--ink);
+}
+.settings .guide p:last-child {
+  margin-bottom: 0;
+}

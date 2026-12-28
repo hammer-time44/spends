@@ -116,8 +116,6 @@ export default function App() {
       >
         {tab === 'home' && (
           <Home
-            hidden={hidden}
-            toggle={toggle}
             daily={store.daily}
             warnings={store.warnings !== false}
             limits={store.limits ?? {}}

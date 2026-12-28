@@ -40,12 +40,7 @@ export function Preferences({ store, colors, hidden, toggle, update }: Props) {
             <strong>{hidden ? 'Amounts hidden' : 'Privacy mode'}</strong>
             <Eye hidden={hidden} toggle={toggle} />
           </div>
-          {hidden && (
-            <span className="sub">
-              Show amounts to manage budgets, schedules and Notes exports. Amounts remain visible
-              during entry and editing and in JSON backups.
-            </span>
-          )}
+          {hidden && <span className="sub">Amounts still appear in forms and JSON backups.</span>}
         </section>
       </div>
       <h2>Preferences</h2>
@@ -75,9 +70,7 @@ export function Preferences({ store, colors, hidden, toggle, update }: Props) {
                   }
                 />
               </label>
-              <span className="sub">
-                Leave blank to divide your remaining budget across the days left.
-              </span>
+              <span className="sub">Blank uses your remaining budget.</span>
             </section>
             <section>
               <SettingToggle
@@ -88,10 +81,7 @@ export function Preferences({ store, colors, hidden, toggle, update }: Props) {
               />
               {open && (
                 <>
-                  <span className="sub">
-                    Logged monthly from the first date, on the last day for shorter months. Missed
-                    entries are added when you return.
-                  </span>
+                  <span className="sub">Repeats monthly from the first date.</span>
                   {rules.map((rule, i) => (
                     <div className="cap-summary" key={i}>
                       <div>

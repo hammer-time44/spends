@@ -76,7 +76,6 @@ export function WeekBars({ items, selected, onSelect }: Props) {
         <span>
           {dayLabel(shown)} · {shownRows.length} {shownRows.length === 1 ? 'purchase' : 'purchases'}
         </span>
-        <span className="sub">← swipe for earlier weeks</span>
       </div>
     </section>
   );

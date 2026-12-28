@@ -70,6 +70,27 @@ export function SettingsView({
         <Backup store={store} onImport={onImport} />
         {!hidden && <DeleteMonth items={store.items} onDelete={onDeleteMonth} />}
       </div>
+      <details className="glass fold guide">
+        <summary>Guide</summary>
+        <p>
+          <strong>Activity</strong> · Swipe right to edit. Swipe left, then confirm to delete.
+        </p>
+        <p>
+          <strong>Home</strong> · Swipe the weekly chart to change weeks. Tap a day for its total.
+        </p>
+        <p>
+          <strong>Insights</strong> · Tap a month for details. Choose Total to clear a category
+          filter.
+        </p>
+        <p>
+          <strong>Daily limit</strong> · Leave blank to split your remaining budget across the days
+          left.
+        </p>
+        <p>
+          <strong>Recurring expenses</strong> · Short months use the last day. Missed entries are
+          added when you return.
+        </p>
+      </details>
     </main>
   );
 }

@@ -6,10 +6,7 @@ import { tint } from '../lib/tint';
 import type { Colors, Spend } from '../types';
 import { Bars } from './Bars';
 
-const shortMonth = (key: string) =>
-  new Date(key + '-01T00:00:00').toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
-const monthLabel = (key: string) => shortMonth(key) + ' ' + key.slice(0, 4);
-
+import { shortMonth, shortMonthYear } from '../lib/format';
 interface Props {
   items: Spend[];
   colors: Colors;
@@ -27,6 +24,7 @@ function Delta({ value, text }: { value: number; text: string }) {
 
 export function MonthsView({ items, colors, cap, onPick }: Props) {
   const rupees = useMoney();
+  const [open, setOpen] = useState(false);
   const [category, setCategory] = useState('');
   const months = monthKeys(items).map((key) => {
     const rows = items.filter((x) => monthKey(x) === key);
@@ -40,23 +38,35 @@ export function MonthsView({ items, colors, cap, onPick }: Props) {
       {!!months.length && (
         <div className="tile mtot" style={{ marginBottom: 12, minHeight: 0 }}>
           <div className="pair">
-            <strong>Monthly trend</strong>
-            <select
-              value={category}
-              aria-label="Trend category"
-              onChange={(e) => setCategory(e.target.value)}
-            >
-              <option value="">All categories</option>
-              {Object.keys(colors).map((k) => (
-                <option key={k}>{k}</option>
-              ))}
-            </select>
+            <strong>Trend</strong>
+            <button className="chip catvalue" aria-expanded={open} onClick={() => setOpen(!open)}>
+              {category || 'Categories'}
+              <span aria-hidden="true">{open ? '⌃' : '⌄'}</span>
+            </button>
           </div>
+          {open && (
+            <div className="trend-options" role="group" aria-label="Trend category">
+              {['', ...Object.keys(colors)].map((k) => (
+                <button
+                  key={k}
+                  className={'chip catvalue ' + (category === k ? 'on' : '')}
+                  aria-pressed={category === k}
+                  onClick={() => {
+                    setCategory(k);
+                    setOpen(false);
+                  }}
+                >
+                  {k && <i style={tint(colors[k])} />}
+                  {k || 'Total'}
+                </button>
+              ))}
+            </div>
+          )}
           <Bars
             height={145}
             bars={months.slice(-6).map((m) => ({
-              label: shortMonth(m.key),
-              title: monthLabel(m.key),
+              label: shortMonth(m.key).toUpperCase(),
+              title: shortMonthYear(m.key),
               value: category ? total(m.rows.filter((x) => x.c === category)) : m.sum,
               color: colors[category] ?? 'var(--accent)',
             }))}
@@ -81,15 +91,15 @@ export function MonthsView({ items, colors, cap, onPick }: Props) {
                 <summary>
                   <div className="mh">
                     <div>
-                      <h3>{monthLabel(key)}</h3>
+                      <h3>{shortMonthYear(key)}</h3>
                       <div className="dl">
                         {prev && diff === 0 && (
-                          <span className="delta">Same as {monthLabel(prev.key)}</span>
+                          <span className="delta">Same as {shortMonthYear(prev.key)}</span>
                         )}
                         {prev && diff !== 0 && (
                           <Delta
                             value={diff}
-                            text={`${rupees(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'} than ${monthLabel(prev.key)}`}
+                            text={`${rupees(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'} than ${shortMonthYear(prev.key)}`}
                           />
                         )}
                         {overCap === 0 ? (

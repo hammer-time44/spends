@@ -13,3 +13,7 @@ export const monthLabel = (key: string) => {
     year: 'numeric',
   });
 };
+
+export const shortMonth = (key: string) =>
+  new Date(key + '-01T00:00:00').toLocaleDateString('en-US', { month: 'short' });
+export const shortMonthYear = (key: string) => shortMonth(key) + ' ' + key.slice(0, 4);

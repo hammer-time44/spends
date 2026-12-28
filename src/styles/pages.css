@@ -184,8 +184,7 @@
   background: var(--accent);
   box-shadow: none;
 }
-.settings select,
-#v-months select {
+.settings select {
   background: #191d28;
   color: var(--ink);
   font: inherit;
@@ -304,15 +303,20 @@
 .mc summary {
   list-style: none;
 }
-.mc summary::after {
-  content: 'Show breakdown  ↓';
-  display: block;
-  margin-top: 12px;
-  color: var(--accent);
-  font-size: 13px;
+.trend-options {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-height: 180px;
+  overflow-y: auto;
+  padding: 5px;
 }
-.mc[open] summary::after {
-  content: 'Hide breakdown  ↑';
+.trend-options .chip,
+#v-months .pair .chip {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  height: auto;
+  min-height: 38px;
 }
 .mc[open] > *:not(summary) {
   display: block;
@@ -372,6 +376,7 @@
   .quick-group,
   .category-picker,
   .sheet .pad,
+  .trend-options,
   .settings .setting-toggle ~ *,
   .settings form,
   #v-months .mc[open] > :not(summary),
@@ -424,10 +429,6 @@
   }
 }
 @media (max-width: 370px) {
-  .brand .monthnav {
-    width: 100%;
-    justify-content: space-between;
-  }
   .row .amt {
     font-size: 13px;
   }
