@@ -1,10 +1,8 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { Tab } from '../types';
 
-// Same order as the bottom bar.
 const ORDER: Tab[] = ['home', 'months', 'add', 'spends', 'settings'];
 
-// Areas that use a sideways drag for something else.
 const OWN_SWIPE = '.swipe, .plot, .cats, .confirm, .nav, .undo, input, select, textarea';
 
 const pageFor = (tab: Tab) =>
@@ -25,7 +23,6 @@ function scrollsSideways(node: Element | null) {
 export function useSwipeTabs(tab: Tab, setTab: (tab: Tab) => void) {
   const previous = useRef(tab);
 
-  // Slide the new page in from the side it sits on, for swipes and bar taps alike.
   useLayoutEffect(() => {
     const step = ORDER.indexOf(tab) - ORDER.indexOf(previous.current);
     previous.current = tab;
@@ -76,12 +73,10 @@ export function useSwipeTabs(tab: Tab, setTab: (tab: Tab) => void) {
       const dy = e.touches[0].clientY - start.y;
       if (!sideways) {
         if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
-        // Decide once: a mostly vertical drag is a scroll.
         if (Math.abs(dx) < 1.5 * Math.abs(dy)) return settle();
         sideways = true;
       }
       const next = ORDER[ORDER.indexOf(tab) + (dx < 0 ? 1 : -1)];
-      // Resist at the first and last page.
       page.style.translate = `${next ? dx : dx / 4}px 0`;
     };
 

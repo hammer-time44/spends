@@ -39,7 +39,6 @@ export default function App() {
     try {
       localStorage.setItem('spends-private', hidden ? 'no' : 'yes');
     } catch {
-      // The toggle still works for this session when storage is unavailable.
     }
   };
   useEffect(() => {
@@ -81,7 +80,6 @@ export default function App() {
   const undo = () => {
     if (!deleted) return;
     setStore((s) => {
-      // A newer spend may have taken the old id.
       const taken = s.items.some((x) => x.id === deleted.id);
       const id = taken ? Math.max(...s.items.map((x) => x.id)) + 1 : deleted.id;
       return { ...s, items: [{ ...deleted, id }, ...s.items].sort((a, b) => b.id - a.id) };
@@ -95,7 +93,6 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [deleted]);
 
-  // Importing or wiping data makes an old undo meaningless.
   const forget = () => setDeleted(undefined);
 
   const removeMonths = (keys: string[]) => {
@@ -132,6 +129,10 @@ export default function App() {
         {tab === 'spends' && (
           <div id="v-spends">
             <SpendsView
+              daily={store.daily}
+              cap={cap}
+              canShare={store.share !== false}
+              stamp={store.stamp !== false}
               items={store.items}
               colors={colors}
               month={month}

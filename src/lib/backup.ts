@@ -12,12 +12,10 @@ export async function downloadBackup(store: Store) {
   try {
     localStorage.setItem(LAST_EXPORT, todayKey());
   } catch {
-    // The file was saved; only the reminder date is lost.
   }
   return true;
 }
 
-// Text for the Home reminder, or undefined when no backup is due.
 export function backupReminder(items: Spend[]) {
   if (!items.length) return;
   let last: string | null = null;
@@ -103,6 +101,9 @@ export function parseBackup(text: string): Store {
     daily: data.daily,
     theme: data.theme && themes.includes(data.theme) ? data.theme : undefined,
     warnings: data.warnings !== false,
+    popup: data.popup !== false,
+    share: data.share !== false,
+    stamp: data.stamp !== false,
     items,
     cap,
     cats,

@@ -29,6 +29,9 @@ export interface Store {
   theme?: (typeof themes)[number];
   daily?: number;
   warnings?: boolean;
+  popup?: boolean;
+  share?: boolean;
+  stamp?: boolean;
   items: Spend[];
   cap?: number;
   calendar?: boolean;

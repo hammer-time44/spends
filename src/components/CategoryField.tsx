@@ -8,7 +8,6 @@ interface Props {
   onChange: (category: string) => void;
 }
 
-// A category list in the app's own style, instead of the browser's select popup.
 export function CategoryField({ value, colors, onChange }: Props) {
   const [open, setOpen] = useState(false);
 

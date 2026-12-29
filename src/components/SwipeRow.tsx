@@ -8,7 +8,6 @@ interface Props {
 const TRIGGER = 60;
 const LIMIT = 110;
 
-// The row follows the finger and uncovers what letting go will do.
 export function SwipeRow({ children, onEdit }: Props) {
   const start = useRef<{ x: number; y: number } | null>(null);
   const dx = useRef(0);
@@ -38,7 +37,6 @@ export function SwipeRow({ children, onEdit }: Props) {
         role="button"
         tabIndex={0}
         onPointerDown={(e) => {
-          // A tap that only dismisses "Sure?" must not open the editor.
           confirming.current = !!e.currentTarget.querySelector('.del.sure');
         }}
         onClick={(e) => {

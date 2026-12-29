@@ -8,7 +8,13 @@ import { biggest, byCategory, monthKey, total } from '../lib/stats';
 import { tint } from '../lib/tint';
 import type { Colors, Spend } from '../types';
 
+import { shareDay } from '../lib/shareDay';
+
 interface Props {
+  daily?: number;
+  cap: number;
+  canShare: boolean;
+  stamp: boolean;
   items: Spend[];
   colors: Colors;
   month: string;
@@ -17,11 +23,13 @@ interface Props {
   onEdit: (spend: Spend) => void;
 }
 
-export function SpendsView({ items, colors, month, onClearMonth, onDelete, onEdit }: Props) {
+export function SpendsView({ canShare, stamp, daily, cap, items, colors, month, onClearMonth, onDelete, onEdit }: Props) {
   const rupees = useMoney();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all');
   const [editing, setEditing] = useState<Spend>();
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
+  const searching = !!query.trim() || filter !== 'all';
   const categories = Object.keys(colors);
   const base = items.filter((x) => month === 'all' || monthKey(x) === month);
   const sum = total(base);
@@ -121,24 +129,70 @@ export function SpendsView({ items, colors, month, onClearMonth, onDelete, onEdi
         {!list.length && <div className="empty">Nothing here yet.</div>}
         {days.map((day) => {
           const rows = list.filter((x) => x.d === day);
+          const open = searching || (toggled[day] ?? true);
+          const [y, m] = day.split('-').map(Number);
+          const limit = daily ?? Math.floor(cap / new Date(y, m, 0).getDate());
+          const over = total(items.filter((x) => x.d === day)) > limit;
 
           return (
-            <div key={day} style={{ display: 'contents' }}>
-              <div className="gh">
-                <span>{dayLabel(day)}</span>
-                <span>{rupees(total(rows))}</span>
-              </div>
-              {rows.map((x) => (
-                <SwipeRow key={x.id} onEdit={() => setEditing(x)}>
-                  <span className="dot" style={tint(colors[x.c])} />
-                  <div className="nm">
-                    <b>{x.n}</b>
-                    <small>{x.c}</small>
-                  </div>
-                  <span className="amt">−{rupees(x.a)}</span>
-                  <SureDelete label={x.n} onDelete={() => onDelete(x.id)} />
-                </SwipeRow>
-              ))}
+            <div key={day} className={`ticket ${open ? '' : 'shut'} ${canShare ? '' : 'noshare'}`}>
+              <button
+                className="gh"
+                aria-expanded={open}
+                onClick={() => setToggled((t) => ({ ...t, [day]: !open }))}
+              >
+                <span>
+                  <b>{dayLabel(day)}</b>
+                  <small>
+                    {rows.length} {rows.length === 1 ? 'spend' : 'spends'}
+                  </small>
+                </span>
+                {stamp && over && <em className="stamp">Over limit</em>}
+                <strong>−{rupees(total(rows))}</strong>
+              </button>
+              {open && (
+                <>
+                  {rows.map((x) => (
+                    <SwipeRow key={x.id} onEdit={() => setEditing(x)}>
+                      <span className="dot" style={tint(colors[x.c])} />
+                      <div className="nm">
+                        <b>{x.n}</b>
+                        <small>{x.c}</small>
+                      </div>
+                      <span className="amt">−{rupees(x.a)}</span>
+                      <SureDelete label={x.n} onDelete={() => onDelete(x.id)} />
+                    </SwipeRow>
+                  ))}
+                  {canShare && (
+                  <button
+                    className="share"
+                    aria-label={`Share ${dayLabel(day)}`}
+                    onClick={() =>
+                      void shareDay(
+                        day,
+                        dayLabel(day),
+                        rows.map((x) => [x.n, rupees(x.a)]),
+                        rupees(total(rows)),
+                      )
+                    }
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M12 15V4M8 8l4-4 4 4M5 12v7h14v-7" />
+                    </svg>
+                  </button>
+                  )}
+                </>
+              )}
             </div>
           );
         })}

@@ -5,7 +5,6 @@ interface Props {
   onDelete: () => void;
 }
 
-// The ✕ grows into "Sure?" in place. A second tap deletes; a tap anywhere else cancels.
 export function SureDelete({ label, onDelete }: Props) {
   const [sure, setSure] = useState(false);
   const button = useRef<HTMLButtonElement>(null);

@@ -440,7 +440,6 @@
   }
 }
 
-/* Swiping between pages and on activity rows */
 body {
   touch-action: pan-y pinch-zoom;
 }
@@ -486,7 +485,6 @@ body {
   overflow-y: auto;
 }
 
-/* Activity rows: tap to edit, swipe to delete */
 #v-spends .row {
   cursor: pointer;
 }
@@ -498,7 +496,6 @@ body {
   color: #ff5d73;
 }
 
-/* Compact top card */
 .home .gauge {
   flex-direction: row;
   justify-content: space-between;
@@ -521,7 +518,6 @@ body {
   }
 }
 
-/* The two "left" figures lead, the rest step back */
 .ringtext b {
   font-size: clamp(24px, 8vw, 32px);
 }
@@ -540,7 +536,6 @@ body {
   font-size: 20px;
 }
 
-/* One line of filters */
 #v-spends .chips {
   flex-wrap: nowrap;
   overflow-x: auto;

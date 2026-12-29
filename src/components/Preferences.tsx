@@ -43,7 +43,7 @@ export function Preferences({ store, colors, hidden, toggle, update }: Props) {
           {hidden && <span className="sub">Amounts still appear in forms and JSON backups.</span>}
         </section>
       </div>
-      <h2>Preferences</h2>
+      <h2>Features</h2>
       <div className="tile">
         <button
           role="switch"
@@ -53,6 +53,33 @@ export function Preferences({ store, colors, hidden, toggle, update }: Props) {
           Limit alerts at 80% and 100%
           <i />
         </button>
+        <button
+          role="switch"
+          aria-checked={store.popup !== false}
+          onClick={() => update({ popup: store.popup === false })}
+        >
+          Saved notification
+          <i />
+        </button>
+        <button
+          role="switch"
+          aria-checked={store.share !== false}
+          onClick={() => update({ share: store.share === false })}
+        >
+          Share a day
+          <i />
+        </button>
+        <button
+          role="switch"
+          aria-checked={store.stamp !== false}
+          onClick={() => update({ stamp: store.stamp === false })}
+        >
+          Over limit stamp
+          <i />
+        </button>
+      </div>
+      {!hidden && <h2>Preferences</h2>}
+      <div className="tile" hidden={hidden}>
         {!hidden && (
           <>
             <section>

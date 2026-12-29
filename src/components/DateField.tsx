@@ -12,7 +12,6 @@ const HEADS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 const parse = (key: string) => new Date(`${key}T00:00:00`);
 
-// A calendar that opens right under the field, instead of the browser's centred popup.
 export function DateField({ value, onChange, label = 'Date', future = false }: Props) {
   const today = todayKey();
   const [open, setOpen] = useState(false);

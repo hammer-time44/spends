@@ -87,7 +87,7 @@ export function MonthsView({ items, colors, cap, onPick }: Props) {
             const max = biggest(rows);
 
             return (
-              <details key={key} className="mc">
+              <details key={key} className="mc" open>
                 <summary>
                   <div className="mh">
                     <div>

@@ -50,7 +50,6 @@ export function Categories({ store, colors, selected, onSelect, setStore }: Prop
   const chip = (key: string) =>
     row.current?.querySelector<HTMLElement>(`[data-cat="${CSS.escape(key)}"]`);
 
-  // Keeps the lifted category under the finger, even after it changes place.
   function follow() {
     const g = grab.current;
     const el = g && chip(g.key);
@@ -61,7 +60,6 @@ export function Categories({ store, colors, selected, onSelect, setStore }: Prop
     el.style.transform = `translate(${dx}px, ${dy}px) scale(1.18) rotate(-3deg)`;
   }
 
-  // Slides the other categories to their new places.
   useLayoutEffect(() => {
     row.current?.querySelectorAll<HTMLElement>('[data-cat]').forEach((el) => {
       const key = el.dataset.cat!;
@@ -88,7 +86,6 @@ export function Categories({ store, colors, selected, onSelect, setStore }: Prop
   }, [message]);
 
   useEffect(() => {
-    // Keeps the page and the row from scrolling while a category is being dragged.
     const block = (e: TouchEvent) => {
       if (held.current) e.preventDefault();
     };
@@ -205,7 +202,6 @@ export function Categories({ store, colors, selected, onSelect, setStore }: Prop
     onSelect(k);
   };
 
-  // Renames or removes a category and carries its spends and quick items to `next`.
   function replace(old: string, next: string, keep: boolean) {
     const swap = <T extends { c: string }>(x: T) => (x.c === old ? { ...x, c: next } : x);
     setStore((s) => ({

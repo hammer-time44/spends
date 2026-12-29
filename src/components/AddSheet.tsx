@@ -1,12 +1,13 @@
 import { useMoney } from './Privacy';
-import { useState, type Dispatch, type SetStateAction } from 'react';
+import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
 import { todayKey } from '../lib/dates';
 import { monthLabel, rupees } from '../lib/format';
 import { total } from '../lib/stats';
-import type { Colors, Quick, Store } from '../types';
+import type { Colors, Quick, Spend, Store } from '../types';
 import { AddNew } from './AddNew';
 import { Categories } from './Categories';
 import { DateField } from './DateField';
+import { SavedCard } from './SavedCard';
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '00', '0', '⌫'];
 
@@ -54,10 +55,14 @@ export function AddSheet({ store, colors, setStore }: Props) {
   const [note, setNote] = useState('');
   const [saved, setSaved] = useState(false);
   const [editing, setEditing] = useState(false);
-  // Empty means today, worked out when saving so an open app never uses a stale date.
+  const [last, setLast] = useState<Spend>();
+  useEffect(() => {
+    if (!last) return;
+    const timer = setTimeout(() => setLast(undefined), 2800);
+    return () => clearTimeout(timer);
+  }, [last]);
   const [date, setDate] = useState('');
 
-  // What the chosen category has left in the month of the chosen date, counting this amount.
   const month = (date || todayKey()).slice(0, 7);
   const spent = total(store.items.filter((x) => x.c === category && x.d.startsWith(month)));
   const limit = store.limits?.[category] ?? 0;
@@ -96,6 +101,14 @@ export function AddSheet({ store, colors, setStore }: Props) {
     }));
 
   const save = () => {
+    if (store.popup !== false) {
+      const id = Date.now();
+      const n = note.trim() || 'Misc';
+      setLast({ id, a: Number(amount), n, c: category, d: date || todayKey() });
+    } else {
+      setSaved(true);
+      setTimeout(() => setSaved(false), 1400);
+    }
     setStore((s) => {
       const id = Math.max(0, ...s.items.map((x) => x.id)) + 1;
       const d = date || todayKey();
@@ -106,8 +119,6 @@ export function AddSheet({ store, colors, setStore }: Props) {
     setNote('');
     setDate('');
     setCategory('food');
-    setSaved(true);
-    setTimeout(() => setSaved(false), 1400);
   };
 
   return (
@@ -117,6 +128,14 @@ export function AddSheet({ store, colors, setStore }: Props) {
         <div className={`saved ${saved ? 'on' : ''}`} id="saved">
           Saved ✓
         </div>
+        {last && store.popup !== false && (
+          <SavedCard
+            key={last.id}
+            spend={last}
+            color={colors[last.c]}
+            onClose={() => setLast(undefined)}
+          />
+        )}
         <div className="disp">
           <span className="cap">Amount</span>
           <b id="disp">{rupees(Number(amount))}</b>
