@@ -544,3 +544,18 @@ body {
 #v-spends .chip {
   flex: none;
 }
+
+.swipe {
+  position: relative;
+}
+.swipe .row.torn {
+  position: absolute;
+  margin: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: #fbfaf6;
+  animation: none;
+}
+.swipe .row.torn * {
+  color: #15161b !important;
+}
