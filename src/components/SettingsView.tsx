@@ -17,7 +17,6 @@ interface Props {
   onSave: (cap: number) => void;
   onLimitChange: (category: string, limit: number) => void;
   onInstall?: () => void;
-  onCalendar: (on: boolean) => void;
   onImport: (backup: Store) => boolean;
   onDeleteMonth: (months: string[]) => void;
 }
@@ -30,7 +29,6 @@ export function SettingsView({
   colors,
   onSave,
   onLimitChange,
-  onCalendar,
   onInstall,
   onImport,
   onDeleteMonth,
@@ -54,14 +52,6 @@ export function SettingsView({
           <MonthlyCap key={store.cap} cap={store.cap} onSave={onSave} />
         )}
         {!hidden && <Limits colors={colors} limits={store.limits ?? {}} onChange={onLimitChange} />}
-        <button
-          role="switch"
-          aria-checked={!!store.calendar}
-          onClick={() => onCalendar(!store.calendar)}
-        >
-          Calendar on Home
-          <i />
-        </button>
       </div>
       <Preferences {...{ hidden, toggle, update, store, colors }} />
       <h2>Your data</h2>

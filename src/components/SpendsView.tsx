@@ -170,8 +170,13 @@ export function SpendsView({ canShare, stamp, daily, cap, items, colors, month, 
                     onClick={() =>
                       void shareDay(
                         day,
-                        dayLabel(day),
-                        rows.map((x) => [x.n, rupees(x.a)]),
+                        rows.map((x) => ({
+                          name: x.n,
+                          category: x.c,
+                          color: colors[x.c] ?? '#60a5fa',
+                          amount: rupees(x.a),
+                          value: x.a,
+                        })),
                         rupees(total(rows)),
                       )
                     }

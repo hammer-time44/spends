@@ -184,3 +184,6 @@
 .settings .guide p:last-child {
   margin-bottom: 0;
 }
+.settings .tile {
+  min-height: 0;
+}

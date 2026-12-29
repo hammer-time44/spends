@@ -174,7 +174,6 @@ export default function App() {
                 void installPrompt.prompt();
               })
             }
-            onCalendar={(on) => setStore((s) => ({ ...s, calendar: on }))}
             onDeleteMonth={removeMonths}
             onImport={(backup) => {
               if (!saveStore(backup)) return false;

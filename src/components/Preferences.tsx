@@ -14,6 +14,7 @@ interface Props {
 }
 export function Preferences({ store, colors, hidden, toggle, update }: Props) {
   const [open, setOpen] = useState(false);
+  const [features, setFeatures] = useState(false);
   const [first, setFirst] = useState('');
   const rules = store.recurring ?? [];
   return (
@@ -43,40 +44,58 @@ export function Preferences({ store, colors, hidden, toggle, update }: Props) {
           {hidden && <span className="sub">Amounts still appear in forms and JSON backups.</span>}
         </section>
       </div>
-      <h2>Features</h2>
-      <div className="tile">
-        <button
-          role="switch"
-          aria-checked={store.warnings !== false}
-          onClick={() => update({ warnings: store.warnings === false })}
-        >
-          Limit alerts at 80% and 100%
-          <i />
-        </button>
-        <button
-          role="switch"
-          aria-checked={store.popup !== false}
-          onClick={() => update({ popup: store.popup === false })}
-        >
-          Saved notification
-          <i />
-        </button>
-        <button
-          role="switch"
-          aria-checked={store.share !== false}
-          onClick={() => update({ share: store.share === false })}
-        >
-          Share a day
-          <i />
-        </button>
-        <button
-          role="switch"
-          aria-checked={store.stamp !== false}
-          onClick={() => update({ stamp: store.stamp === false })}
-        >
-          Over limit stamp
-          <i />
-        </button>
+      <div className="tile features">
+        <section>
+          <SettingToggle
+            label="Features"
+            open={features}
+            onToggle={() => setFeatures(!features)}
+          />
+        </section>
+        {features && (
+          <>
+            <button
+              role="switch"
+              aria-checked={store.warnings !== false}
+              onClick={() => update({ warnings: store.warnings === false })}
+            >
+              Limit alerts at 80% and 100%
+              <i />
+            </button>
+            <button
+              role="switch"
+              aria-checked={store.popup !== false}
+              onClick={() => update({ popup: store.popup === false })}
+            >
+              Saved notification
+              <i />
+            </button>
+            <button
+              role="switch"
+              aria-checked={store.share !== false}
+              onClick={() => update({ share: store.share === false })}
+            >
+              Share a day
+              <i />
+            </button>
+            <button
+              role="switch"
+              aria-checked={store.stamp !== false}
+              onClick={() => update({ stamp: store.stamp === false })}
+            >
+              Over limit stamp
+              <i />
+            </button>
+            <button
+              role="switch"
+              aria-checked={!!store.calendar}
+              onClick={() => update({ calendar: !store.calendar })}
+            >
+              Calendar on Home
+              <i />
+            </button>
+          </>
+        )}
       </div>
       {!hidden && <h2>Preferences</h2>}
       <div className="tile" hidden={hidden}>
