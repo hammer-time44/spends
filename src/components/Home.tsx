@@ -84,7 +84,7 @@ export function Home({
   const allowance = daily ?? Math.max(0, Math.floor((left + todaySpent) / (daysLeft || 1)));
   const remaining = allowance - todaySpent;
   const dayRows = items.filter((x) => x.d === selected);
-  const recent = [...items].sort((a, b) => b.id - a.id).slice(0, 5);
+  const recent = [...items].sort((a, b) => b.id - a.id).slice(0, 30);
 
   return (
     <div className="home">
@@ -166,12 +166,30 @@ export function Home({
       ))}
       <WeekBars items={items} selected={selected} onSelect={setSelected} />
 
-      <Activity
-        title={selected === today ? 'Today' : dayLabel(selected)}
-        rows={dayRows}
-        colors={colors}
-        empty="Nothing logged this day."
-      />
+      {selected === today ? (
+        <Activity
+          title="Recent"
+          scroll
+          rows={recent}
+          colors={colors}
+          empty="Tap + to log your first spend."
+          action={{ label: 'See all', onClick: onSeeAll }}
+        />
+      ) : (
+        <Activity
+          title={dayLabel(selected)}
+          rows={dayRows}
+          colors={colors}
+          empty="Nothing logged this day."
+          action={{
+            label: 'Back to recent',
+            onClick: () => {
+              setSelected(today);
+              setMonth(thisMonth);
+            },
+          }}
+        />
+      )}
 
       {Object.keys(limits).some((k) => k in colors) && (
         <details className="glass fold">
@@ -219,14 +237,6 @@ export function Home({
           </div>
         ))}
       </section>
-
-      <Activity
-        title="Recent"
-        rows={recent}
-        colors={colors}
-        empty="Tap + to log your first spend."
-        action={{ label: 'See all', onClick: onSeeAll }}
-      />
 
       {calendar && (
         <details className="glass fold" open>

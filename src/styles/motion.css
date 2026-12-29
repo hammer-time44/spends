@@ -1,0 +1,78 @@
+/* One quiet, consistent motion style: quick to start, soft to stop. */
+:root {
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Pages already slide in, so their contents don't animate again. */
+  #v-spends,
+  #v-months,
+  .settings,
+  body.pg-add .sheet,
+  #v-months .mtot,
+  #v-months .mgrid,
+  #v-spends .tray,
+  #v-spends .row:not(.going),
+  .settings .tile,
+  .quick-group,
+  .category-picker,
+  .sheet .pad,
+  .settings form {
+    animation: none;
+  }
+
+  #v-months .bars div i {
+    animation-duration: 500ms;
+    animation-timing-function: var(--ease);
+    animation-delay: 0s;
+  }
+
+  .ringval,
+  .ring .val,
+  .plot .bar i {
+    transition:
+      stroke-dashoffset 600ms var(--ease),
+      height 500ms var(--ease);
+  }
+
+  button {
+    transition:
+      transform 300ms var(--ease),
+      filter 200ms,
+      background-color 250ms,
+      color 250ms;
+  }
+  button:not(:disabled):active {
+    transform: scale(0.96);
+    transition-duration: 80ms;
+  }
+
+  .confirm {
+    animation: fade 250ms var(--ease);
+  }
+  .confirm > .tile {
+    animation: pop 350ms var(--ease);
+  }
+  .undo {
+    animation: rise 400ms var(--ease);
+  }
+  .row.going {
+    animation: go 300ms var(--ease) forwards;
+  }
+  .swipe .hint {
+    transition: opacity 200ms;
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+  }
+}

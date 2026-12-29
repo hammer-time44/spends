@@ -9,9 +9,10 @@ interface Props {
   colors: Colors;
   onSave: (spend: Spend) => void;
   onClose: () => void;
+  onDelete: () => void;
 }
 
-export function EditSpend({ spend, colors, onSave, onClose }: Props) {
+export function EditSpend({ spend, colors, onSave, onClose, onDelete }: Props) {
   const [amount, setAmount] = useState(String(spend.a));
   const [name, setName] = useState(spend.n);
   const [category, setCategory] = useState(spend.c);
@@ -50,6 +51,16 @@ export function EditSpend({ spend, colors, onSave, onClose }: Props) {
         <CategoryField value={category} colors={colors} onChange={setCategory} />
         <DateField value={date} onChange={setDate} />
         <div>
+          <button
+            type="button"
+            className="chip remove"
+            onClick={() => {
+              onDelete();
+              onClose();
+            }}
+          >
+            Delete
+          </button>
           <button type="button" className="chip" onClick={onClose}>
             Cancel
           </button>

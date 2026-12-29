@@ -252,7 +252,7 @@
 #v-spends .chips {
   flex-wrap: wrap;
   padding: 4px;
-  margin-bottom: 0;
+  margin-bottom: 12px;
 }
 #v-spends .chip {
   max-width: 100%;
@@ -438,4 +438,114 @@
   .row {
     flex-wrap: wrap;
   }
+}
+
+/* Swiping between pages and on activity rows */
+body {
+  touch-action: pan-y pinch-zoom;
+}
+.swipe {
+  position: relative;
+}
+.swipe .hint {
+  position: absolute;
+  inset: 1px 0 0;
+  display: none;
+  align-items: center;
+  padding: 0 18px;
+  border-radius: 14px;
+  font-weight: 700;
+  opacity: 0.6;
+}
+.swipe .edit {
+  background: var(--accent);
+  color: var(--on-grad);
+}
+.swipe .remove {
+  justify-content: flex-end;
+  background: #ff5d73;
+  color: #2b0409;
+}
+.swipe.dragging[data-side='edit'] .edit,
+.swipe.dragging[data-side='remove'] .remove {
+  display: flex;
+}
+.swipe.armed .hint {
+  opacity: 1;
+}
+#v-spends .swipe.dragging .row {
+  position: relative;
+  background: color-mix(in srgb, var(--bg) 92%, #fff);
+}
+.swipe.dragging {
+  overflow: hidden;
+  border-radius: 14px;
+}
+.activity .scroll {
+  max-height: 290px;
+  overflow-y: auto;
+}
+
+/* Activity rows: tap to edit, swipe to delete */
+#v-spends .row {
+  cursor: pointer;
+}
+#v-spends .row .del:not(.sure) {
+  display: none;
+}
+.editform .chip.remove {
+  margin-right: auto;
+  color: #ff5d73;
+}
+
+/* Compact top card */
+.home .gauge {
+  flex-direction: row;
+  justify-content: space-between;
+}
+.home .ringbox {
+  flex: none;
+  width: 168px;
+  height: 168px;
+}
+.home .facts {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+  text-align: right;
+}
+@media (max-width: 370px) {
+  .home .ringbox {
+    width: 144px;
+    height: 144px;
+  }
+}
+
+/* The two "left" figures lead, the rest step back */
+.ringtext b {
+  font-size: clamp(24px, 8vw, 32px);
+}
+.daily-card .pair b {
+  font-size: 30px;
+  letter-spacing: -0.03em;
+}
+.facts b {
+  font-size: 14px;
+  font-weight: 600;
+}
+.facts .cap {
+  font-size: 11px;
+}
+.weekhead .big {
+  font-size: 20px;
+}
+
+/* One line of filters */
+#v-spends .chips {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#v-spends .chip {
+  flex: none;
 }

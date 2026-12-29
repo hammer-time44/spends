@@ -7,6 +7,7 @@ import { Nav } from './components/Nav';
 import { SettingsView } from './components/SettingsView';
 import { SpendsView } from './components/SpendsView';
 import { useStore } from './hooks/useStore';
+import { useSwipeTabs } from './hooks/useSwipeTabs';
 import { downloadBackup } from './lib/backup';
 import { colorsFor } from './lib/categories';
 import { monthKey } from './lib/stats';
@@ -48,6 +49,7 @@ export default function App() {
   const [month, setMonth] = useState('all');
   const [installPrompt, setInstallPrompt] = useState<InstallPrompt>();
   const [deleted, setDeleted] = useState<Spend>();
+  useSwipeTabs(tab, setTab);
   const colors = colorsFor(store.cats, store.catOrder);
   const cap = store.cap ?? DEFAULT_CAP;
 

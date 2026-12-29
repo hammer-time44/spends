@@ -1,7 +1,8 @@
 import { useMoney } from './Privacy';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { EditSpend } from './EditSpend';
 import { SureDelete } from './SureDelete';
+import { SwipeRow } from './SwipeRow';
 import { dayLabel, monthLabel } from '../lib/format';
 import { biggest, byCategory, monthKey, total } from '../lib/stats';
 import { tint } from '../lib/tint';
@@ -19,7 +20,6 @@ interface Props {
 export function SpendsView({ items, colors, month, onClearMonth, onDelete, onEdit }: Props) {
   const rupees = useMoney();
   const [query, setQuery] = useState('');
-  const start = useRef<{ x: number; y: number } | null>(null);
   const [filter, setFilter] = useState('all');
   const [editing, setEditing] = useState<Spend>();
   const categories = Object.keys(colors);
@@ -117,9 +117,6 @@ export function SpendsView({ items, colors, month, onClearMonth, onDelete, onEdi
         ))}
       </div>
 
-      <p className="sub">
-        {list.length} results · {rupees(total(list))}
-      </p>
       <div className="tray">
         {!list.length && <div className="empty">Nothing here yet.</div>}
         {days.map((day) => {
@@ -132,43 +129,15 @@ export function SpendsView({ items, colors, month, onClearMonth, onDelete, onEdi
                 <span>{rupees(total(rows))}</span>
               </div>
               {rows.map((x) => (
-                <div
-                  key={x.id}
-                  className="row"
-                  onTouchStart={(e) => {
-                    const t = e.touches[0];
-                    start.current =
-                      e.touches.length === 1 && !(e.target as Element).closest('button')
-                        ? { x: t.clientX, y: t.clientY }
-                        : null;
-                  }}
-                  onTouchCancel={() => (start.current = null)}
-                  onTouchEnd={(e) => {
-                    const point = start.current;
-                    start.current = null;
-                    if (!point) return;
-                    const t = e.changedTouches[0];
-                    const dx = t.clientX - point.x;
-                    if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(t.clientY - point.y))
-                      return;
-                    if (dx > 0) setEditing(x);
-                    else
-                      e.currentTarget.querySelector<HTMLButtonElement>('.del:not(.sure)')?.click();
-                  }}
-                >
+                <SwipeRow key={x.id} onEdit={() => setEditing(x)}>
                   <span className="dot" style={tint(colors[x.c])} />
                   <div className="nm">
                     <b>{x.n}</b>
                     <small>{x.c}</small>
                   </div>
                   <span className="amt">−{rupees(x.a)}</span>
-                  <button className="x" aria-label={`Edit ${x.n}`} onClick={() => setEditing(x)}>
-                    <svg viewBox="0 0 24 24">
-                      <path d="M4 20h4L19 9l-4-4L4 16z" />
-                    </svg>
-                  </button>
                   <SureDelete label={x.n} onDelete={() => onDelete(x.id)} />
-                </div>
+                </SwipeRow>
               ))}
             </div>
           );
@@ -180,6 +149,7 @@ export function SpendsView({ items, colors, month, onClearMonth, onDelete, onEdi
           spend={editing}
           colors={colors}
           onSave={onEdit}
+          onDelete={() => onDelete(editing.id)}
           onClose={() => setEditing(undefined)}
         />
       )}

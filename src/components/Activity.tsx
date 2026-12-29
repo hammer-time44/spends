@@ -9,9 +9,10 @@ interface Props {
   colors: Colors;
   action?: { label: string; onClick: () => void };
   empty: string;
+  scroll?: boolean;
 }
 
-export function Activity({ title, rows, colors, action, empty }: Props) {
+export function Activity({ title, rows, colors, action, empty, scroll }: Props) {
   const rupees = useMoney();
   return (
     <section className="activity">
@@ -20,20 +21,22 @@ export function Activity({ title, rows, colors, action, empty }: Props) {
         {action && <button onClick={action.onClick}>{action.label}</button>}
       </div>
       {!rows.length && <div className="empty">{empty}</div>}
-      {rows.map((x) => (
-        <div key={x.id} className="item">
-          <span className="chipicon" style={tint(colors[x.c])}>
-            {x.n[0].toUpperCase()}
-          </span>
-          <div className="nm">
-            <b>{x.n}</b>
-            <small>
-              {x.c} · {dayLabel(x.d)}
-            </small>
+      <div className={scroll ? 'scroll' : undefined}>
+        {rows.map((x) => (
+          <div key={x.id} className="item">
+            <span className="chipicon" style={tint(colors[x.c])}>
+              {x.n[0].toUpperCase()}
+            </span>
+            <div className="nm">
+              <b>{x.n}</b>
+              <small>
+                {x.c} · {dayLabel(x.d)}
+              </small>
+            </div>
+            <span className="amt">−{rupees(x.a)}</span>
           </div>
-          <span className="amt">−{rupees(x.a)}</span>
-        </div>
-      ))}
+        ))}
+      </div>
     </section>
   );
 }
