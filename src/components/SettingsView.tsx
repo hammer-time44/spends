@@ -63,7 +63,7 @@ export function SettingsView({
       <details className="glass fold guide">
         <summary>Guide</summary>
         <p>
-          <strong>Activity</strong> · Tap or swipe right to edit. Swipe left, then confirm to delete.
+          <strong>Activity</strong> · Tap or swipe left to edit. Swipe right, then confirm to delete.
         </p>
         <p>
           <strong>Home</strong> · Swipe the weekly chart to change weeks. Tap a day for its total.

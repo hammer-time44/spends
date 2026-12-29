@@ -457,11 +457,11 @@ body {
   opacity: 0.6;
 }
 .swipe .edit {
+  justify-content: flex-end;
   background: var(--accent);
   color: var(--on-grad);
 }
 .swipe .remove {
-  justify-content: flex-end;
   background: #ff5d73;
   color: #2b0409;
 }

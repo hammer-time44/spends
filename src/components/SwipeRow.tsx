@@ -64,7 +64,7 @@ export function SwipeRow({ children, onEdit }: Props) {
             wrap.classList.add('dragging');
           }
           dx.current = x;
-          wrap.dataset.side = x > 0 ? 'edit' : 'remove';
+          wrap.dataset.side = x > 0 ? 'remove' : 'edit';
           wrap.classList.toggle('armed', Math.abs(x) >= TRIGGER);
           e.currentTarget.style.translate = `${Math.max(-LIMIT, Math.min(LIMIT, x))}px 0`;
         }}
@@ -83,8 +83,8 @@ export function SwipeRow({ children, onEdit }: Props) {
               easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
             }).onfinish = () => wrap.classList.remove('dragging');
           }
-          if (moved >= TRIGGER) onEdit();
-          else if (moved <= -TRIGGER)
+          if (moved <= -TRIGGER) onEdit();
+          else if (moved >= TRIGGER)
             el.querySelector<HTMLButtonElement>('.del:not(.sure)')?.click();
         }}
       >

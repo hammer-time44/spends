@@ -12,7 +12,7 @@ import { downloadBackup } from './lib/backup';
 import { colorsFor } from './lib/categories';
 import { monthKey } from './lib/stats';
 import { saveStore } from './lib/storage';
-import type { Spend, Tab } from './types';
+import type { Tab } from './types';
 
 const TABS: Tab[] = ['home', 'add', 'spends', 'months', 'settings'];
 
@@ -46,7 +46,6 @@ export default function App() {
   const [tab, setTab] = useState(initialTab);
   const [month, setMonth] = useState('all');
   const [installPrompt, setInstallPrompt] = useState<InstallPrompt>();
-  const [deleted, setDeleted] = useState<Spend>();
   useSwipeTabs(tab, setTab);
   const colors = colorsFor(store.cats, store.catOrder);
   const cap = store.cap ?? DEFAULT_CAP;
@@ -71,31 +70,10 @@ export default function App() {
     scrollTo(0, 0);
   }, [tab]);
 
-  const remove = (id: number) => {
-    setDeleted(store.items.find((x) => x.id === id));
+  const remove = (id: number) =>
     setStore((s) => ({ ...s, items: s.items.filter((x) => x.id !== id) }));
-  };
-
-  const undo = () => {
-    if (!deleted) return;
-    setStore((s) => {
-      const taken = s.items.some((x) => x.id === deleted.id);
-      const id = taken ? Math.max(...s.items.map((x) => x.id)) + 1 : deleted.id;
-      return { ...s, items: [{ ...deleted, id }, ...s.items].sort((a, b) => b.id - a.id) };
-    });
-    setDeleted(undefined);
-  };
-
-  useEffect(() => {
-    if (!deleted) return;
-    const timer = setTimeout(() => setDeleted(undefined), 6000);
-    return () => clearTimeout(timer);
-  }, [deleted]);
-
-  const forget = () => setDeleted(undefined);
 
   const removeMonths = (keys: string[]) => {
-    forget();
     setStore((s) => ({ ...s, items: s.items.filter((x) => !keys.includes(monthKey(x))) }));
     setMonth('all');
   };
@@ -176,7 +154,6 @@ export default function App() {
             onDeleteMonth={removeMonths}
             onImport={(backup) => {
               if (!saveStore(backup)) return false;
-              forget();
               setStore(backup);
               setMonth('all');
               return true;
@@ -184,15 +161,6 @@ export default function App() {
           />
         )}
       </div>
-
-      {deleted && (
-        <div className="undo" role="status">
-          <span>Deleted</span>
-          <button className="chip on" onClick={undo}>
-            Undo
-          </button>
-        </div>
-      )}
 
       <Nav tab={tab} onChange={setTab} />
 
