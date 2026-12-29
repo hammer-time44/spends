@@ -12,7 +12,6 @@ import { downloadBackup } from './lib/backup';
 import { colorsFor } from './lib/categories';
 import { monthKey } from './lib/stats';
 import { saveStore } from './lib/storage';
-import { rupees } from './lib/format';
 import type { Spend, Tab } from './types';
 
 const TABS: Tab[] = ['home', 'add', 'spends', 'months', 'settings'];
@@ -188,9 +187,7 @@ export default function App() {
 
       {deleted && (
         <div className="undo" role="status">
-          <span>
-            Deleted {deleted.n} · {hidden ? '••••' : rupees(deleted.a)}
-          </span>
+          <span>Deleted</span>
           <button className="chip on" onClick={undo}>
             Undo
           </button>
